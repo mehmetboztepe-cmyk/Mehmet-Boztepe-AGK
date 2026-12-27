@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kompresörde surge</title>
+<meta name="claude:search" content="Gaz türbin motorunda kompresör surge olayını gösteren etkileşimli ders animasyonu, Türkçe ve İngilizce. Low ve high RPM seçilir, yakıt kaydırıcısı ve bozucu etkenlerle surge başlatılır; akışın tersine dönmesi motor kesitinde ve canlı kompresör haritasında görünür. VIGV/VSV, bleed valve, FADEC ve çift şaft çözümleri denenir. Compressor surge simulator, compressor map explainer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#081c21);--ink:light-dark(#0b2329,#eaf4f5);--soft:light-dark(#4b6167,#a9c0c4);--line:light-dark(#cfdadc,#25444b);--slow:light-dark(#0a66c2,#62bdff);--fast:light-dark(#c23a10,#ff8a63);--ok:light-dark(#0b5f6b,#8fdbe4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0}h2{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+button,input{font:inherit}:focus-visible{outline:3px solid #ff8a63;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>.bk{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}</style>
+<nav class="in"><a class="bk" id="bk" href="index.html"></a></nav>
+<script>{const u=()=>{const e=document.documentElement.lang==='en';bk.textContent=e?'← All animations':'← Tüm animasyonlar';bk.href='index.html'+(e?'#en':'')},bk=document.getElementById('bk');u();const mo=new MutationObserver(u);mo.observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}</script>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-block:18px 14px}
+.lang{display:flex}.lang button{min-width:48px;min-height:44px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:600;cursor:pointer}.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dark{background:#0b2e36;color:#fff}#stage .in{padding-block:10px 14px}
+.top{display:flex;gap:10px;justify-content:space-between;align-items:center;font-size:15px}
+#play{min-height:44px;padding:0 14px;border:1px solid #5f8790;border-radius:6px;background:none;color:#fff;font-weight:600;cursor:pointer;flex:none}
+canvas{display:block;width:100%}#c{height:clamp(260px,42vw,380px)}
+#live{margin-top:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;font-size:15px}
+#live b{white-space:nowrap;display:block;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+#live i{display:block;height:8px;border-radius:3px;background:#25505a;overflow:hidden;margin-top:4px}#live i::before{content:"";display:block;height:100%;width:var(--w);background:var(--f,#fff)}
+</style>
+<header class="in"><h1 data-t="h1"></h1><div class="lang" role="group" aria-label="Dil / Language"><button id="ltr" lang="tr">TR</button><button id="len" lang="en">EN</button></div></header>
+<section id="stage" class="dark"><div class="in">
+<div class="top"><span id="ph"></span><button id="play"></button></div>
+<canvas id="c" role="img"></canvas><div id="live"></div>
+</div></section>
+<style>
+#ctl{padding-block:18px 8px}#ctl h2{font-size:17px;margin:18px 0 8px}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+#pct{font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#n{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:4px 0;cursor:pointer}
+#n::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--tr)}#n::-moz-range-track{height:12px;border-radius:6px;background:var(--tr)}
+#n::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-10px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--ink)}
+#n::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--ink)}
+.b{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:8px}
+.b button{min-height:52px;padding:8px 4px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);line-height:1.25;cursor:pointer;font-weight:600}
+.b span{display:block;font-size:15px;font-weight:400}
+.b button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#cau button[aria-pressed=true]{background:#b5330c;border-color:#b5330c;color:#fff}#sol button[aria-pressed=true]{background:#0b5f6b;border-color:#0b5f6b;color:#fff}
+@media(max-width:560px){#sol{--k:2!important}}
+#ba{margin-top:16px;display:grid;gap:12px}#ba .h{display:flex;justify-content:space-between;align-items:baseline}#ba .h b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ld{position:relative;height:26px;background:var(--line);border-radius:4px;margin-top:4px}.ld i{position:absolute;inset:0 auto 0 0;border-radius:4px;width:var(--w);background:var(--f);transition:width .4s}.ld u{position:absolute;top:-5px;bottom:-5px;left:var(--l);width:4px;background:var(--ink);transition:left .4s}
+.lg{font-size:15px;color:var(--soft)}#msg{margin-top:10px;font-weight:600}
+#vb{background:#0b2e36;color:#fff;border-radius:6px;padding:14px;margin-top:14px}#c3{height:200px;margin-top:8px}
+#warn{padding:12px 14px;border-radius:6px;font-weight:600;color:#fff;margin-block:14px}
+#warn button{display:block;min-height:44px;margin-top:10px;padding:0 16px;border:0;border-radius:6px;background:#fff;color:#8c2408;font-weight:700;cursor:pointer}
+</style>
+<section class="in" id="ctl">
+<h2 data-t="rh" style="margin-top:0"></h2><div class="b" style="--k:2" id="spd"><button data-h="0">Low RPM</button><button data-h="1">High RPM</button></div>
+<div class="row" style="margin-top:18px"><label for="n"><b data-t="fuel"></b></label><output id="pct" for="n"></output></div>
+<input id="n" type="range" min="0" max="100" step="1" value="60">
+<div class="b" style="--k:3" id="pre"><button data-n="10"></button><button data-n="60"></button><button data-n="90"></button></div>
+<div id="warn"></div>
+<h2 data-t="sh"></h2><div class="b" style="--k:4" id="sol"></div>
+<div id="ba"></div><p id="msg"></p>
+<div id="vb"><p id="vp"></p><canvas id="c3" role="img"></canvas></div>
+<h2 data-t="cau"></h2><div class="b" style="--k:2" id="cau"></div>
+</section>
+<style>
+#map{margin-top:22px}#map .in{padding-block:24px}#map p{max-width:66ch;margin-top:6px}#c2{height:clamp(300px,46vw,420px);margin-top:12px}
+</style>
+<section id="map" class="dark"><div class="in"><h2 data-t="mh"></h2><p data-t="mp"></p><canvas id="c2" role="img"></canvas></div></section>
+<style>
+#tab{padding-block:28px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}td{font-variant-numeric:tabular-nums}
+.tint{background:light-dark(#e3f0f1,#0f2f37)}.tint .in{padding-block:26px 30px}
+#cy{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+#cy li{padding:14px;border-radius:6px;background:var(--bg)}#cy li.on{background:#b5330c;color:#fff}#cy b{display:block;font-size:19px}
+.sec{padding-block:28px 6px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px clamp(18px,4vw,48px);margin-top:14px}
+h3{margin:0 0 4px;font-size:19px}.g ol{margin:0;padding-left:1.3em}.g li{margin:5px 0}
+#note{padding-block:24px 40px;color:var(--soft);font-size:15px}#note p{max-width:72ch;margin-top:8px}
+</style>
+<section class="in" id="tab"><h2 id="tt"></h2><table><thead><tr><th data-t="m"></th><th data-t="res"></th><th data-t="sm"></th></tr></thead><tbody id="tb"></tbody></table></section>
+<section class="tint"><div class="in"><h2 data-t="cyh"></h2><ol id="cy"></ol></div></section>
+<section class="in sec"><h2 data-t="soh"></h2><div class="g" id="so"></div></section>
+<section class="in sec"><h2 data-t="reh"></h2><div class="g" id="re"></div></section>
+<section class="in sec"><h2 data-t="dih"></h2><table><thead><tr><th></th><th>Stall</th><th>Surge</th></tr></thead><tbody id="di"></tbody></table></section>
+<section class="in" id="note"></section>
+<script>
+{
+const $=i=>document.getElementById(i),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),R=Math.random;
+const L={
+tr:{h1:'Kompresörde surge',stop:'Durdur',go:'Oynat',fuel:'Yakıt artışı (geri basınç)',pre:['Normal','Ani gaz','Aşırı yakıt'],rh:'Motor devri',load:'Çubuk: kompresörün yükü (basınç ÷ debi). Dik çizgi: surge sınırı. Çubuk çizgiyi geçerse surge olur.',bef:'Önce (çözüm yok)',aft:'Sonra (açık çözümlerle)',nom:'Surge',mg:'marj ',was:'önce',now:'sonra',
+ms:{v0:'VIGV/VSV: hava döndürülür, surge sınırı sağa kayar.',v1:'VIGV/VSV: High RPM\'de zaten tam açık, ek etkisi yok.',b0:'Bleed valve: hava dışarı atılır, yük azalır.',b1:'Bleed valve: High RPM\'de etkisi az, itki kaybettirir. Normalde kapalıdır.',f:'FADEC: yakıt kısılır, yük azalır.',t:'Çift şaft: LP ve HP ayrı devirde döner, surge sınırı sağa kayar.',n:'Bir çözüm aç, farkı burada gör.'},
+vp:['VIGV\'ye üstten bakış: vane sabit, hava rotora düz giriyor.',a=>`VIGV'ye üstten bakış: vane kapanma yönünde döndü, havayı rotorun dönüş yönüne ${a}° çeviriyor.`,'VIGV\'ye üstten bakış: High RPM\'de vane tam açık, hava düz giriyor.'],
+sh:'Çözümler: dokun, aç',cau:'Surge\'ü kolaylaştıran etkenler',m:'Çözüm',res:'Sonuç',sm:'Surge marjı',
+sol:['VIGV / VSV','Bleed valve','FADEC yakıt limiti','Çift şaft'],on:['Devrede','Açık','Devrede','Var'],off:['Sabit','Kapalı','Yok','Yok'],cs:['Bozuk giriş akışı','Kirli / hasarlı pale'],con:'Var',coff:'Yok',
+live:['Debi','Basınç','EGT','RPM'],
+ph:['Akış düzgün, ileri','Akış yavaşlıyor','Hava geri akıyor','Basınç boşalıyor','Akış toparlanıyor'],bang:'Patlama sesi',
+st:{ok:'Kararlı',edge:'Sınırda',surge:'Surge'},w:{ok:'Kompresör kararlı. Çalışma noktası surge hattından uzakta.',edge:'Dikkat: çalışma noktası surge hattına çok yakın. Küçük bir bozulma surge başlatabilir.',surge:'Surge uyarısı: basınç dengesi bozuldu, akış ileri geri salınıyor.',lim:' FADEC istenen yakıtın tamamını vermiyor.'},cut:'Gazı azalt',
+mh:'Kompresör haritası: surge nerede başlar?',mp:'Nokta motorun o anki çalışma durumudur. Yakıt artınca nokta sola, surge hattına doğru kayar. Hattı geçince döngüye girer. Çözüm açınca soluk çizgi ve boş daire önceki durumu, ok değişimi gösterir; sıfırın solunda hava ters akar.',ax:'Debi →',ay:'Basınç ↑',sl:'Surge hattı',rev:'Ters akış',
+tt:(p,h)=>(h?'High':'Low')+' RPM, yakıt '+p+': hangi çözüm yeter?',none:'Çözüm yok',all:'Hepsi birlikte',
+cyh:'Surge döngüsü nasıl işler?',cy:[['Hava yavaşlar','Yanma odası basıncı yükselir. Kompresör bu basınca karşı havayı itemez, paleler stall olur.'],['Akış tersine döner','Arkadaki yüksek basınçlı hava öne kaçar. Patlama sesi duyulur, girişten alev görülebilir.'],['Basınç boşalır','Yanma odasındaki basınç düşer. Kompresörün önündeki engel azalır.'],['Akış toparlanır','Hava yeniden ileri akar ve basınç yükselir. Sebep sürüyorsa döngü baştan başlar.']],
+soh:'Çözümler neyi değiştirir?',so:[['VIGV / VSV','Low RPM\'de kapanma yönünde döner, havayı ön palelere uygun yönde gönderir. Surge hattı sola kayar, marj belirgin artar. High RPM\'de tam açıktır, ek marj sağlamaz.'],['Bleed valve','Start, low RPM ve hızlanmada açılır. Fazla havayı atar, geri basıncı düşürür; çalışma noktası surge hattından uzaklaşır. High RPM\'de normalde kapalıdır, açılırsa itki kaybettirir.'],['FADEC yakıt limiti','Gaz kolu aniden açılsa da yakıtı kademeli verir. Yanma odası basıncı kompresörden önce yükselemez.'],['Çift şaft','LP türbin LP kompresörü (LPT → LPC), HP türbin HP kompresörü (HPT → HPC) döndürür. LP şaftı HP şaftının içinden geçer. Her kompresör kendi devrini bulduğu için iki devirde de marj artar.']],
+reh:'Surge olursa ne yapılır?',re:[['Belirtiler',['Patlama sesi ve titreşim','EGT\'nin hızla artması','RPM ve EPR dalgalanması, itki kaybı','Girişten veya egzozdan alev']],['Genel müdahale',['Gaz kolu yumuşakça geri çekilir, yakıt ve geri basınç azalır.','EGT, RPM ve titreşim izlenir.','Düzelirse gaz yavaşça açılır.','Düzelmezse veya limit aşılırsa motor, prosedüre göre kapatılır.']],['Yerde bakım',['Boroskopla pale ve sıcak bölüm kontrolü','VSV ve bleed valve ayar ve çalışma kontrolü','Kompresör yıkama','FADEC kayıtları ve sensör kontrolü']]],
+dih:'Stall ile surge farkı',di:[['Nerede','Bazı pale veya kademelerde','Tüm kompresörde'],['Akış','Paleden ayrılır, ileri akış sürebilir','Kesilir veya tersine döner'],['Ses','Uğultu, titreşim','Güçlü patlama sesleri'],['İlişki','Surge\'ü başlatabilir','Yayılan stall\'ın sonucudur']],
+note:['Surge gerçekte saniyede birkaç kez tekrarlanabilir. Burada izlenebilsin diye yavaşlatıldı.','Hareket, basitleştirilmiş bir surge modeliyle (Greitzer) hesaplanır. Surge marjı = (surge noktasındaki basınç / debi) ÷ (çalışma noktasındaki basınç / debi) − 1.','Yüzdeler ve çözümlerin etki miktarları temsilidir, belirli bir motora ait değildir. Uçakta ve bakımda her zaman onaylı uçuş ve bakım dokümanları geçerlidir.']},
+en:{h1:'Compressor surge',stop:'Pause',go:'Play',fuel:'Fuel increase (back pressure)',pre:['Normal','Throttle slam','Excess fuel'],rh:'Engine speed',load:'Bar: load on the compressor (pressure ÷ flow). Vertical line: surge limit. If the bar passes the line, surge occurs.',bef:'Before (no solution)',aft:'After (active solutions)',nom:'Surge',mg:'margin ',was:'before',now:'after',
+ms:{v0:'VIGV/VSV: the air is turned and the surge limit moves right.',v1:'VIGV/VSV: already fully open at high RPM, so no extra effect.',b0:'Bleed valve: air is released and the load drops.',b1:'Bleed valve: little effect at high RPM, and thrust is lost. It is normally closed.',f:'FADEC: fuel is held back and the load drops.',t:'Twin spool: LP and HP turn at different speeds and the surge limit moves right.',n:'Switch on a solution to see the difference here.'},
+vp:['VIGV seen from above: vanes fixed, air enters the rotor straight.',a=>`VIGV seen from above: the vanes have moved toward closed and turn the air ${a}° in the direction of rotation.`,'VIGV seen from above: fully open at high RPM, air enters straight.'],
+sh:'Solutions: tap to switch on',cau:'Factors that make surge easier',m:'Solution',res:'Result',sm:'Surge margin',
+sol:['VIGV / VSV','Bleed valve','FADEC fuel limit','Twin spool'],on:['Active','Open','Active','Fitted'],off:['Fixed','Closed','None','None'],cs:['Distorted inlet flow','Dirty / damaged blades'],con:'Present',coff:'None',
+live:['Flow','Pressure','EGT','RPM'],
+ph:['Smooth forward flow','Flow is slowing','Air is flowing backward','Pressure is venting','Flow is recovering'],bang:'Loud bang',
+st:{ok:'Stable',edge:'Marginal',surge:'Surge'},w:{ok:'The compressor is stable. The operating point is away from the surge line.',edge:'Caution: the operating point is very close to the surge line. A small disturbance could start a surge.',surge:'Surge warning: pressure balance is lost and the flow is oscillating back and forth.',lim:' FADEC is holding back part of the requested fuel.'},cut:'Reduce throttle',
+mh:'Compressor map: where does surge begin?',mp:'The dot is the current operating condition. More fuel moves it left, toward the surge line. Beyond the line it enters a loop. When a solution is on, the faded line and hollow dot show the previous state and the arrow shows the change; left of zero, the air flows backward.',ax:'Mass flow →',ay:'Pressure ↑',sl:'Surge line',rev:'Reverse flow',
+tt:(p,h)=>(h?'High':'Low')+' RPM, '+p+' fuel: which solution is enough?',none:'No solution',all:'All together',
+cyh:'How does the surge cycle work?',cy:[['Air slows down','Combustor pressure rises. The compressor cannot push air against it and the blades stall.'],['Flow reverses','High-pressure air at the rear escapes forward. There is a loud bang, and flame may appear at the inlet.'],['Pressure vents','Combustor pressure falls, so the compressor has less to push against.'],['Flow recovers','Air moves forward again and pressure rises. If the cause remains, the cycle repeats.']],
+soh:'What does each solution change?',so:[['VIGV / VSV','At low RPM they move toward closed and send air to the front blades in the right direction. The surge line moves left and the margin grows clearly. At high RPM they are fully open and add no margin.'],['Bleed valve','Opens during start, low RPM and acceleration. It releases excess air and lowers back pressure, moving the operating point away from the surge line. At high RPM it is normally closed; opening it costs thrust.'],['FADEC fuel limit','Adds fuel gradually even if the throttle is opened suddenly, so combustor pressure cannot rise ahead of the compressor.'],['Twin spool','The LP turbine drives the LP compressor (LPT → LPC) and the HP turbine drives the HP compressor (HPT → HPC). The LP shaft runs inside the HP shaft. Each compressor finds its own speed, so margin grows at both speeds.']],
+reh:'What is done if surge occurs?',re:[['Signs',['Loud bangs and vibration','Rapid EGT rise','RPM and EPR fluctuation, thrust loss','Flame from the inlet or exhaust']],['General response',['The throttle is eased back, reducing fuel and back pressure.','EGT, RPM and vibration are monitored.','If it clears, the throttle is advanced slowly.','If it does not clear or a limit is exceeded, the engine is shut down by procedure.']],['Ground maintenance',['Borescope check of blades and hot section','VSV and bleed valve rigging and function check','Compressor wash','FADEC records and sensor check']]],
+dih:'Stall versus surge',di:[['Where','Some blades or stages','The whole compressor'],['Flow','Separates from blades, may still move forward','Stops or reverses'],['Sound','Rumble, vibration','Loud bangs'],['Link','Can trigger surge','Results from stall that spreads']],
+note:['Real surge can repeat several times per second. It is slowed here so you can follow it.','The motion is calculated with a simplified surge model (Greitzer). Surge margin = (pressure / flow at the surge point) ÷ (pressure / flow at the operating point) − 1.','Percentages and the size of each effect are illustrative and do not belong to a specific engine. In the aircraft and in maintenance, always follow the approved flight and maintenance documents.']}};
+let lang=location.hash==='#en'?'en':'tr',hi=0,sol=[0,0,0,0],cau=[0,0],fuel=60,run=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Kompresör: Ψ(Φ) üçüncü derece eğri; gaz türbini tarafı: Φ = γ√Ψ
+const cfg=(n,s,c,H=hi)=>{const k=c[0]+c[1],v=s[0]&&!H?.05:0,w=s[3]?.04:0,W=.25+.014*k-Math.max(v,w)-.35*Math.min(v,w),A=.18-.007*k,f=s[2]?Math.min(n,34):n;return{W,A,f,g:.74-.0026*f+(s[1]?(H?.04:.12):0)}};
+const psi=(p,m)=>{const x=p/m.W-1;return .3+m.A*(1+1.5*x-.5*x**3)};
+function info(m){let a=.02,b=1;for(let i=0;i<40;i++){const p=(a+b)/2;p<m.g*Math.sqrt(Math.max(0,psi(p,m)))?a=p:b=p}
+  const ps=2*m.W,ys=.3+2*m.A,sm=(ys/ps)/(psi(a,m)/a)-1;return{p:a,y:psi(a,m),ld:psi(a,m)/a,lm:ys/ps,sm,st:sm<0?'surge':sm<.06?'edge':'ok'}}
+let m=cfg(fuel,sol,cau),I=info(m),m0=m,I0=I,kk=.72,turn=0,sH=0,p3=[],W3=0,H3=0,phi=.57,P=.63,egt=.55,rpm=.9,ph=0,shake=0,trail=[],parts=[],acc=0,spin=0,tm=0,bang=0,W=0,H=0,W2=0,H2=0;
+const pc=v=>lang==='tr'?(Math.round(v)<0?'−':'')+'%'+Math.abs(Math.round(v)):Math.round(v)+'%',F='Barlow,Arial';
+const pt=()=>m.g*Math.sqrt(Math.max(P,0));
+// Kesit: x konumunda kanal yüksekliği (1 = giriş)
+const G=[[-.1,1],[.17,1],[.5,.3],[.55,.3],[.6,.5],[.71,.5],[.76,.36],[.88,.62],[1.1,.56]],gap=x=>{for(let i=1;i<G.length;i++)if(x<=G[i][0]){const[a,p]=G[i-1],[b,q]=G[i],t=(x-a)/(b-a);return p+(q-p)*t*t*(3-2*t)}return .56};
+const BX=.335,loc=x=>{const t=clamp((x-.52)/.12,0,1);return phi*(1-t)+pt()*t},TOP=46,hy=x=>TOP+(H-TOP-40)*gap(x);
+const vel=x=>loc(x)*.5*(x>.72?1.5:1)*(.45+.55*kk);
+function seed(){parts=[];p3=[...Array(60)].map(()=>({x:R(),y:R()}));for(let x=-.03;x<1.03;x+=.0085)parts.push({x:x+R()*.008,v:R(),k:R()*6,h:x>.63?1:0})}
+const nn=()=>sol[3]?(hi?[1.02,.97]:[.72,1.25]):[1,1],bf=()=>sol[1]?(hi?.08:.24):0;
+function sim(dt){
+  kk+=((hi?1:.72)-kk)*Math.min(1,dt*3);turn+=((sol[0]&&!hi?.7:0)-turn)*Math.min(1,dt*3);
+  const N=8,d=dt*4.2/N,B=2.5,o=phi;
+  for(let i=0;i<N;i++){phi+=d*B*(psi(phi,m)-P+(R()-.5)*.01);P=Math.max(.05,P+d*(phi-pt())/B)}
+  const dp=(phi-o)/dt;tm+=dt;
+  if(o>0&&phi<=0)bang=.7;bang=Math.max(0,bang-dt);shake+=(Math.min(1,Math.abs(dp)/3)-shake)*Math.min(1,dt*6);
+  const low=clamp((1.8*m.W-phi)/.6,0,1);egt+=((.5+.0016*m.f+low*.75)-egt)*dt*(low>.1?.9:.45);rpm+=(((hi?.95:.62)*(1-low*.35))-rpm)*dt*1.6;
+  const s=I.st==='surge';ph=phi<0?(P>.42?2:3):!s&&Math.abs(phi-I.p)<.08?0:dp>.05||phi>.6?4:phi<2*m.W*1.04?1:s?1:0;
+  trail.push([phi,P]);if(trail.length>150)trail.shift();
+  spin+=dt*rpm*nn()[0];sH+=dt*rpm*nn()[1];
+}
+function step(dt){sim(dt);
+  for(const q of parts){if(q.o){q.o+=dt*1.5;continue}const x0=q.x;let v=vel(q.x);if(q.x>.17&&q.x<.55&&phi<1.75*m.W&&phi>0)v*=1+.8*Math.sin(tm*9+q.k);q.x+=v*dt;if(q.x>.64)q.h=1;if(q.x<-.02&&v<0)q.dead=1;if(x0<BX&&q.x>=BX&&!q.d){q.d=1;if(R()<bf())q.o=.01}}
+  if(W3)for(const q of p3){const v=Math.max(-.4,phi)*W3*.42*dt;q.x+=v/W3;q.y+=(q.x<.3?0:q.x<.58?turn:turn+.45)*v/H3;if(q.x>1||q.x<0){q.x=q.x>1?0:1;q.y=R()}q.y=(q.y+1)%1}
+  parts=parts.filter(q=>!q.dead&&q.x<1.04&&!(q.o>1));
+  acc+=Math.max(0,vel(0))*dt*118;while(acc>1){acc--;parts.push({x:-.03-R()*.01,v:R(),k:R()*6,h:0})}}
+const cv=$('c'),g=cv.getContext('2d'),c2=$('c2'),h=c2.getContext('2d');
+function draw(){if(!W)return;const T=L[lang],X=x=>x*W;g.clearRect(0,0,W,H);g.save();if(run)g.translate(Math.sin(tm*47)*shake*2.5,Math.cos(tm*41)*shake*2);
+  const chan=()=>{g.beginPath();g.moveTo(X(1.05),TOP);g.lineTo(X(-.05),TOP);for(let x=-.05;x<=1.051;x+=.02)g.lineTo(X(x),hy(x));g.closePath()};
+  chan();g.fillStyle='#061d23';g.fill();
+  // basınç: yanma odası bölgesinin parlaklığı
+  const pr=clamp((P-.1)/.6,0,1),gr=g.createLinearGradient(X(.15),0,X(.8),0);gr.addColorStop(0,'rgba(70,175,255,0)');gr.addColorStop(.5,`rgba(70,175,255,${.55*pr})`);gr.addColorStop(.75,`rgba(255,150,60,${.45*pr})`);gr.addColorStop(1,'rgba(255,120,50,.12)');chan();g.fillStyle=gr;g.fill();
+  const two=sol[3],LPc='#3f7d8a',HPc='#8a5f98',bot=H-24,ls=two?16:26,hs=two?14:0;
+  const poly=(a,b,y,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(X(a),y);for(let i=0;i<=20;i++){const x=a+(b-a)*i/20;g.lineTo(X(x),Math.min(y,hy(x)))}g.lineTo(X(b),y);g.closePath();g.fill()};
+  poly(-.05,1.05,bot,'#17414b'); // sabit gövde
+  poly(-.05,two?BX-.006:.53,bot,LPc);
+  if(two){poly(BX+.006,.53,bot-ls-3,HPc);g.fillStyle=HPc;g.fillRect(X(.5),bot-ls-3-hs,X(.29),hs);poly(.752,.79,bot-ls-3,HPc);poly(.8,.845,bot,LPc)}else poly(.752,.845,bot,LPc);
+  g.fillStyle=LPc;g.fillRect(X(.3),bot-ls,X(.54),ls);
+  // dönen şaft çizgileri
+  const mark=(a,b,y,ht,s)=>{g.save();g.beginPath();g.rect(X(a),y,X(b-a),ht);g.clip();g.fillStyle='rgba(255,255,255,.28)';for(let i=-1;i<3;i++)g.fillRect(X(a),y+((s*40+i*ht/1.5)%(ht*2)),X(b-a),2.5);g.restore()};
+  mark(.02,.84,bot-ls,ls,spin);if(two)mark(.5,.79,bot-ls-3-hs,hs,sH);
+  g.fillStyle='#8fb0b7';g.fillRect(X(-.05),TOP-7,W*1.1,7);
+  // alev
+  const fl=(x0,x1,a)=>{if(a<=.02)return;const n=5;for(let i=0;i<n;i++){const y0=TOP,hh=hy(x0)-TOP,y=y0+hh*(i+.5)/n,w=X(x1)-X(x0),b=hh/n*.75,j=Math.sin(tm*13+i*2)*.12+1;g.fillStyle=`rgba(255,${120+i%2*50},40,${a})`;g.beginPath();g.moveTo(X(x0),y);g.quadraticCurveTo(X(x0)+w*.35,y-b,X(x0)+w*j,y);g.quadraticCurveTo(X(x0)+w*.35,y+b,X(x0),y);g.fill()}};
+  fl(.6,.6+.1*clamp(.5+phi,.3,1.1),.85);const rv=clamp(-phi/.18,0,1);fl(.56,.56-.62*rv,.6*rv);
+  // paleler
+  const bw=clamp(W*.018,6,16),bl=(x,t)=>{const y=hy(x),a=y-TOP-3,hp=two&&x>BX&&x<.8,spn=hp?sH:spin;g.fillStyle=hp?'#e3cdea':t&&!two?'#e2c7a4':'#c9e2e6';g.fillRect(X(x)-bw/2,TOP+3,bw,a);g.save();g.beginPath();g.rect(X(x)-bw/2,TOP+3,bw,a);g.clip();g.fillStyle=hp?'#8a5f98':t&&!two?'#8f6f4c':'#4f8a96';const q=Math.max(9,a/7);for(let y1=TOP-q+(spn*150)%q;y1<y;y1+=q)g.fillRect(X(x)-bw/2,y1,bw,q*.4);g.restore();g.fillStyle=!t&&sol[0]&&x<.33?'#ffd23f':'#7d9ea6';g.fillRect(X(x)+bw*.8,TOP,bw*.4,a)};
+  for(let i=0;i<6;i++)bl(.19+i*.058,0);bl(.77,1);bl(.822,1);
+  // VIGV: kapanınca yandan görünen genişliği daralır
+  {const x=X(.155),w=Math.max(4,W*.03*Math.cos(turn*1.3));g.fillStyle=sol[0]?'#ffd23f':'#7d9ea6';g.fillRect(x-w/2,TOP,w,hy(.155)-TOP-2)}
+  // bleed
+  const bx=X(BX);g.fillStyle='#0b2e36';if(sol[1])g.fillRect(bx-9,TOP-8,18,9);g.save();g.translate(bx-9,TOP-4);g.rotate(sol[1]?-1.2:0);g.fillStyle='#ffd23f';g.fillRect(0,-4,18,6);g.restore();
+  g.font='600 14px '+F;g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.fillText('Bleed',bx+30,TOP-18);if(bang<=0){g.textAlign='center';g.fillText('VIGV',X(.155),TOP-18)}
+  if(two){g.font='700 13px '+F;g.textAlign='right';g.fillText('LP '+pc(rpm*nn()[0]*100),X(BX)-5,bot-8);g.textAlign='center';g.fillText('HP '+pc(rpm*nn()[1]*100),X(.435),bot-ls-14)}
+  for(const q of parts){let x=X(q.x),y=TOP+5+q.v*(hy(q.x)-TOP-10);const v=vel(q.x);if(q.o){y+=(2-y)*q.o;x=bx+(q.v-.5)*12+q.o*q.o*16;g.fillStyle='#ffd23f';g.beginPath();g.arc(x,y,3,0,6.3);g.fill();continue}const l=v*W*.09,c=q.h?'255,176,92':v<0?'255,130,110':'255,255,255';g.strokeStyle=`rgba(${c},.45)`;g.lineWidth=2;g.beginPath();g.moveTo(x-l,y);g.lineTo(x,y);g.stroke();g.fillStyle=`rgb(${c})`;g.beginPath();g.arc(x,y,2.5,0,6.3);g.fill()}
+  // stall girdapları
+  if(phi<1.76*m.W&&phi>-.05)for(let i=0;i<5;i++){const x=X(.225+i*.058),a=hy(.225+i*.058)-TOP,r=clamp(a*.13,6,16);for(const f of a>70?[.25,.7]:[.5]){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();for(let z=0;z<9;z+=.3)g.lineTo(x+Math.cos(z-tm*6)*r*z/9,TOP+a*f+Math.sin(z-tm*6)*r*z/9);g.stroke()}}
+  g.restore();
+  g.font='600 14px '+F;g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='center';if(two)[['LPC',.23],['HPC',.43],[lang==='tr'?'Yanma':'Comb.',.635],['HPT',.755],['LPT',.86]].forEach(([s,x])=>g.fillText(s,X(x),H-9));else{const nm=lang==='tr'?['Giriş','Kompresör','Yanma','Türbin']:['Inlet','Compressor','Combustor','Turbine'];[.08,.33,.63,.86].forEach((x,i)=>g.fillText(nm[i],X(x),H-9))}
+  if(bang>0){g.font='700 16px '+F;const w=g.measureText(T.bang).width+22;g.fillStyle='#c23a10';g.beginPath();g.roundRect(8,4,w,30,6);g.fill();g.fillStyle='#fff';g.textAlign='left';g.fillText(T.bang,19,20)}
+  // yön oku
+  const dir=phi>=0?1:-1,ax=W-20;g.strokeStyle=dir>0?'#fff':'#ff8a63';g.lineWidth=4;g.lineCap='round';const ln=clamp(Math.abs(phi)*110,8,66),c=ax-33;g.beginPath();g.moveTo(c-dir*ln/2,19);g.lineTo(c+dir*ln/2,19);g.moveTo(c+dir*(ln/2-8),11);g.lineTo(c+dir*ln/2,19);g.lineTo(c+dir*(ln/2-8),27);g.stroke();
+  map();vane()}
+function map(){if(!W2)return;const T=L[lang],l=30,b=30,X=p=>l+(p*kk+.3)/1.12*(W2-l-8),Y=y=>H2-b-y*kk*kk/.8*(H2-b-14);h.clearRect(0,0,W2,H2);
+  h.fillStyle='rgba(194,58,16,.32)';h.fillRect(l,14,X(0)-l,H2-b-14);
+  h.fillStyle='rgba(194,58,16,.16)';h.beginPath();h.moveTo(X(0),14);const Ps=2*m.W,Ys=.3+2*m.A,sl=k=>[k*Ps,k*k*Ys],k1=Math.sqrt(.8/Ys)/kk;h.lineTo(X(k1*Ps),14);for(let k=k1;k>=0;k-=.05)h.lineTo(X(sl(k)[0]),Y(sl(k)[1]));h.lineTo(X(0),Y(0));h.fill();
+  h.strokeStyle='#6d929a';h.lineWidth=1.5;h.beginPath();h.moveTo(l,Y(0));h.lineTo(W2-8,Y(0));h.moveTo(X(0),14);h.lineTo(X(0),Y(0));h.stroke();
+  const cur=(k,c,w)=>{h.strokeStyle=c;h.lineWidth=w;h.beginPath();for(let p=2*m.W;p<=.85;p+=.01){const y=psi(p,m);if(y<.12)break;h.lineTo(X(p*k),Y(y*k*k))}h.stroke()};
+  for(const a of[.55,.72,.86,1])if(Math.abs(a-kk)>.04)cur(a/kk,'#5f8790',2);cur(1,'#fff',3);
+  h.setLineDash([5,5]);h.strokeStyle='#5f8790';h.lineWidth=2;h.beginPath();for(let p=-.22;p<=2*m.W;p+=.01)h.lineTo(X(p),Y(psi(p,m)));h.stroke();h.setLineDash([]);
+  h.strokeStyle='#ff6838';h.lineWidth=4;h.beginPath();for(let k=.25;k<=k1;k+=.03)h.lineTo(X(sl(k)[0]),Y(sl(k)[1]));h.stroke();
+  const any=sol.some(Boolean),ps0=2*m0.W,ys0=.3+2*m0.A,k0=Math.sqrt(.8/ys0)/kk;
+  if(any&&Math.abs(ps0-Ps)>.01){h.strokeStyle='rgba(255,171,143,.6)';h.setLineDash([6,6]);h.lineWidth=3;h.beginPath();for(let k=.25;k<=k0;k+=.03)h.lineTo(X(k*ps0),Y(k*k*ys0));h.stroke();h.setLineDash([])}
+  for(let i=1;i<trail.length;i++){h.strokeStyle=`rgba(255,210,63,${i/trail.length})`;h.lineWidth=3;h.beginPath();h.moveTo(X(trail[i-1][0]),Y(trail[i-1][1]));h.lineTo(X(trail[i][0]),Y(trail[i][1]));h.stroke()}
+  if(any){const x0=X(I0.p),y0=Y(I0.y),x1=X(I.p),y1=Y(I.y),d=Math.hypot(x1-x0,y1-y0);h.strokeStyle='#fff';h.lineWidth=2.5;h.beginPath();h.arc(x0,y0,7,0,6.3);h.stroke();const ar=(a,b,y)=>{const s=Math.sign(b-a);h.beginPath();h.moveTo(a,y);h.lineTo(b,y);h.moveTo(b-s*7,y-6);h.lineTo(b,y);h.lineTo(b-s*7,y+6);h.stroke()};if(I.st!=='surge'&&Math.abs(x1-x0)>9)ar(x0-4,x1+8,y0-19);if(Math.abs(ps0-Ps)>.01){const kt=.93/kk*(kk<.9?.9:1),yy=Y(kt*kt*Ys);ar(X(kt*Math.sqrt(Ys/ys0)*ps0),X(kt*Ps),yy)}h.font='600 14px '+F;h.fillStyle='#fff';h.textAlign='center';h.textBaseline='middle';h.textAlign='right';h.fillText(T.was,x0-10,y0-19)}
+  h.fillStyle='#ffd23f';h.strokeStyle='#0b2e36';h.lineWidth=3;h.beginPath();h.arc(X(phi),Y(P),9,0,6.3);h.fill();h.stroke();
+  h.font='600 15px '+F;h.fillStyle='#fff';h.textBaseline='middle';h.textAlign='right';h.fillText(T.ax,W2-8,H2-12);h.textAlign='center';T.rev.split(' ').forEach((s,i)=>h.fillText(s,(l+X(0))/2,Y(0)-34+i*18));h.fillText('0',X(0),H2-12);
+  h.save();h.translate(13,H2/2);h.rotate(-Math.PI/2);h.fillText(T.ay.replace('↑','→'),0,0);h.restore();
+  h.fillStyle='#ffab8f';h.textAlign='left';const q=sl(.42/kk);h.fillText(T.sl,X(q[0])+12,Y(q[1])+8)}
+const c3=$('c3'),z=c3.getContext('2d');
+function vane(){if(!W3)return;const Pp=46;z.clearRect(0,0,W3,H3);z.save();z.beginPath();z.rect(0,24,W3,H3-24);z.clip();z.fillStyle='#061d23';z.fillRect(0,0,W3,H3);
+  const st=phi<1.76*m.W,len=clamp(phi*42,-16,28);z.lineCap='round';z.lineWidth=2;
+  for(const q of p3){const x=q.x*W3,y=q.y*H3,s=q.x<.3?0:q.x<.58?turn:turn+.45,d=Math.hypot(1,s),c=phi<0?'255,130,110':'255,255,255';z.strokeStyle=`rgba(${c},.5)`;z.beginPath();z.moveTo(x-len/d,y-len*s/d);z.lineTo(x,y);z.stroke();z.fillStyle=`rgb(${c})`;z.beginPath();z.arc(x,y,2.5,0,6.3);z.fill()}
+  const blade=(x,y,a,w,f)=>{z.save();z.translate(x,y);z.rotate(a);z.fillStyle=f;z.beginPath();z.moveTo(-w/2,0);z.quadraticCurveTo(-w*.1,-w*.24,w/2,0);z.quadraticCurveTo(0,w*.02,-w/2,0);z.fill();z.restore()};
+  for(let y=10;y<H3+Pp;y+=Pp)blade(W3*.27,y,Math.atan(turn),48,sol[0]?'#ffd23f':'#9fbcc3');
+  const o=(spin*70)%Pp;for(let y=-Pp+o;y<H3+Pp;y+=Pp){blade(W3*.6,y,-.8,50,'#dfeaec');if(st){z.strokeStyle='#fff';z.beginPath();for(let a=0;a<9;a+=.3)z.lineTo(W3*.6+10+Math.cos(a-tm*6)*a*1.2,y-24+Math.sin(a-tm*6)*a*1.2);z.stroke()}}
+  z.restore();z.fillStyle='#fff';z.font='600 14px '+F;z.textBaseline='middle';z.textAlign='center';z.fillText('VIGV',W3*.27,11);z.fillText('Rotor ↓',W3*.6,11)}
+let lt=0;function live(){const T=L[lang],now=performance.now();if(now-lt<120&&run)return;lt=now;
+  const v=[[pc(phi/.57*100*kk),phi/.8*kk,phi<.3?'#ff8a63':'#fff'],[pc(P/.66*100*kk*kk),P/.75*kk*kk,'#fff'],[Math.round(egt*1100)+'°C',egt/1.3,egt>.78?'#ff8a63':'#fff'],sol[3]?[nn().map(x=>Math.round(rpm*x*100)).join(' / '),rpm,'#fff']:[pc(rpm*100),rpm,'#fff']];
+  $('live').innerHTML=v.map(([a,w,f],i)=>`<div>${i===3&&sol[3]?'N1 / N2 %':T.live[i]}<b>${a}</b><i style="--w:${clamp(w*100,0,100)}%;--f:${f}"></i></div>`).join('');
+  $('ph').textContent=T.ph[ph];[...$('cy').children].forEach((e,i)=>e.classList.toggle('on',I.st==='surge'&&ph===i+1))}
+function ui(){const T=L[lang];m=cfg(fuel,sol,cau);I=info(m);m0=cfg(fuel,[0,0,0,0],cau);I0=info(m0);document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===hi));$('n').value=fuel;$('pct').textContent=pc(fuel);$('n').setAttribute('aria-valuetext',pc(fuel));
+  document.querySelectorAll('#pre button').forEach((b,i)=>{b.textContent=T.pre[i];b.setAttribute('aria-pressed',+b.dataset.n===fuel)});
+  $('sol').innerHTML=T.sol.map((t,i)=>`<button id="s${i}" aria-pressed="${!!sol[i]}">${t}<span>${sol[i]?T.on[i]:T.off[i]}</span></button>`).join('');$('cau').innerHTML=T.cs.map((t,i)=>`<button id="k${i}" aria-pressed="${!!cau[i]}">${t}<span>${cau[i]?T.con:T.coff}</span></button>`).join('');
+  $('warn').style.background={ok:'#0b5f6b',edge:'#8a4a00',surge:'#b5330c'}[I.st];$('warn').innerHTML=`<span role="status">${T.w[I.st]}${sol[2]&&fuel>34?T.w.lim:''}</span>`+(I.st==='surge'?`<button id="cut">${T.cut}</button>`:'');
+  const any=sol.some(Boolean),row=(t,e)=>{const c=e.st==='ok'?'--ok':'--fast';return`<div><div class="h"><span>${t}</span><b style="color:var(${c})">${e.sm<0?T.nom:T.mg+pc(e.sm*100)}</b></div><div class="ld" style="--w:${clamp(e.ld/2.2*100,0,100)}%;--l:${e.lm/2.2*100}%;--f:var(${c})"><i></i><u></u></div></div>`};
+  $('ba').innerHTML=row(T.bef,I0)+(any?row(T.aft,I):'')+`<p class="lg">${T.load}</p>`;
+  $('msg').innerHTML=[sol[0]&&T.ms[hi?'v1':'v0'],sol[1]&&T.ms[hi?'b1':'b0'],sol[2]&&fuel>34&&T.ms.f,sol[3]&&T.ms.t].filter(Boolean).join('<br>')||T.ms.n;
+  $('vp').textContent=!sol[0]?T.vp[0]:hi?T.vp[2]:T.vp[1](35);
+  $('tt').textContent=T.tt(pc(fuel),hi);
+  $('tb').innerHTML=[[T.none,[0,0,0,0]],...T.sol.map((t,i)=>[t,[0,1,2,3].map(j=>+(j===i))]),[T.all,[1,1,1,1]]].map(([t,s])=>{const e=info(cfg(fuel,s,cau));return`<tr><th>${t}</th><td><b style="color:var(${{ok:'--ok',edge:'--fast',surge:'--fast'}[e.st]})">${T.st[e.st]}</b></td><td>${e.sm<0?(lang==='tr'?'Yok':'None'):pc(e.sm*100)}</td></tr>`}).join('');
+  let a=0;while(a<=100&&info(cfg(a,sol,cau)).st!=='surge')a++;$('n').style.setProperty('--tr',`linear-gradient(90deg,var(--line) ${a}%,var(--fast) ${a}%)`);
+  if(!run)still()}
+// Durdurulmuşken: kararlıysa denge noktası, surge ise ters akış anı
+function still(){kk=hi?1:.72;turn=sol[0]&&!hi?.7:0;rpm=hi?.95:.62;phi=I.p;P=I.y;ph=0;trail=[];if(I.st==='surge'){for(let i=0;i<1500&&!(phi<-.1);i++)sim(.016);bang=.5}shake=0;seed();draw();lt=0;live()}
+function setLang(l){lang=l;const T=L[l],li=a=>a.map(x=>`<li>${x}</li>`).join('');document.documentElement.lang=l;document.title=T.h1;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);$('ltr').setAttribute('aria-pressed',l==='tr');$('len').setAttribute('aria-pressed',l==='en');cv.setAttribute('aria-label',T.h1);c3.setAttribute('aria-label','VIGV');c2.setAttribute('aria-label',T.mh);
+  $('cy').innerHTML=T.cy.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');$('so').innerHTML=T.so.map(([a,b])=>`<article><h3>${a}</h3><p>${b}</p></article>`).join('');$('re').innerHTML=T.re.map(([a,b])=>`<article><h3>${a}</h3><ol>${li(b)}</ol></article>`).join('');$('di').innerHTML=T.di.map(([a,b,c])=>`<tr><th>${a}</th><td>${b}</td><td>${c}</td></tr>`).join('');$('note').innerHTML=T.note.map(x=>`<p>${x}</p>`).join('');$('play').textContent=run?T.stop:T.go;ui();lt=0;live();draw()}
+$('n').oninput=e=>{fuel=+e.target.value;ui()};document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{fuel=+b.dataset.n;ui()});
+document.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{hi=+b.dataset.h;trail=[];ui()});const tog=(id,arr,p)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.id[1];arr[i]=arr[i]?0:1;ui();$(p+i).focus()};tog('sol',sol,'s');tog('cau',cau,'k');
+$('warn').onclick=e=>{if(e.target.id==='cut'){fuel=10;ui()}};$('ltr').onclick=()=>setLang('tr');$('len').onclick=()=>setLang('en');
+let last=0;const loop=t=>{if(!run)return;const dt=clamp((t-last)/1000||0,0,.05);last=t;step(dt);draw();live();requestAnimationFrame(loop)};
+$('play').onclick=()=>{run=!run;$('play').textContent=run?L[lang].stop:L[lang].go;if(run){last=performance.now();requestAnimationFrame(loop)}};
+const fit=(c,x)=>{const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);return[r.width,r.height]};
+const ro=new ResizeObserver(()=>{[W,H]=fit(cv,g);[W2,H2]=fit(c2,h);[W3,H3]=fit(c3,z);draw()});
+const hot=window.claude?.hot,start=d=>{if(d){fuel=clamp(+d.fuel||0,0,100);hi=d.hi?1:0;if(d.lang==='en'||d.lang==='tr')lang=d.lang;d.sol?.forEach((v,i)=>{if(i<4)sol[i]=v?1:0});d.cau?.forEach((v,i)=>{if(i<2)cau[i]=v?1:0})}seed();setLang(lang);ro.observe(cv);ro.observe(c2);ro.observe(c3);if(run)requestAnimationFrame(loop)};
+hot?.snapshot?.(()=>({fuel,hi,lang,sol,cau}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>

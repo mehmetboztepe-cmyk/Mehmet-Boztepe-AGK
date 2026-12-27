@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kompresörde stall ve choke</title>
+<meta name="claude:search" content="Gaz türbin motorunun eksenel kompresöründe low RPM ve high RPM stall ile choke olayını gösteren etkileşimli ders animasyonu, Türkçe ve İngilizce. Kaydırıcıyla devir değişir; VIGV/VSV, bleed valve ve çift şaft açılıp kapatılır, hava akışı, hızı ve yoğunluğu renkli parçacıklarla görünür. Compressor stall simulator, axial compressor interactive explainer in Turkish and English.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#081c21);--ink:light-dark(#0b2329,#eaf4f5);--soft:light-dark(#4b6167,#a9c0c4);--line:light-dark(#cfdadc,#25444b);--slow:light-dark(#0a66c2,#62bdff);--fast:light-dark(#c23a10,#ff8a63);--ok:light-dark(#0b5f6b,#8fdbe4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0}h2{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+button,input{font:inherit}:focus-visible{outline:3px solid #ff8a63;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>.bk{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}</style>
+<nav class="in"><a class="bk" id="bk" href="index.html"></a></nav>
+<script>{const u=()=>{const e=document.documentElement.lang==='en';bk.textContent=e?'← All animations':'← Tüm animasyonlar';bk.href='index.html'+(e?'#en':'')},bk=document.getElementById('bk');u();const mo=new MutationObserver(u);mo.observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}</script>
+<style>
+header{padding-block:22px 16px}
+#stage{background:#0b2e36;color:#fff}
+#stage .in{padding-block:10px 14px}
+.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.seg{display:flex;gap:8px;align-items:center}
+.seg button{min-height:44px;padding:0 14px;border:1px solid #5f8790;border-radius:6px;background:none;color:#fff;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#0b2e36;border-color:#fff}
+canvas{display:block;width:100%;height:clamp(270px,44vw,400px)}
+.key{display:flex;align-items:center;gap:10px;font-size:15px}
+#bar{flex:1;height:10px;border-radius:5px;max-width:300px}
+
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.lang{display:flex}.lang button{min-width:48px;min-height:44px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:600;cursor:pointer}.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header class="in"><h1 data-t="h1"></h1><div class="lang" role="group" aria-label="Dil / Language"><button id="ltr" lang="tr">TR</button><button id="len" lang="en">EN</button></div></header>
+<section id="stage"><div class="in">
+<div class="top"><div class="seg"><button id="mv" data-t="speed"></button><button id="md" data-t="dens"></button></div><div class="seg"><button id="play"></button></div></div>
+<canvas id="c" role="img"></canvas>
+<div class="key"><span id="k1"></span><span id="bar"></span><span id="k2"></span></div>
+</div></section>
+<style>
+#ctl{padding-block:18px 8px}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+#rpm{font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#n{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:4px 0;cursor:pointer}
+#n::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--tr)}
+#n::-moz-range-track{height:12px;border-radius:6px;background:var(--tr)}
+#n::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-10px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--ink)}
+#n::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--ink)}
+.pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pre button{min-height:46px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+.pre button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#warn{display:grid;gap:8px;padding-block:12px}
+#warn p{padding:12px 14px;border-radius:6px;font-weight:600;color:#fff}
+.w-stall{background:#0a57a6}.w-choke{background:#b5330c}.w-near{background:#8a4a00}.w-ok{background:#0b5f6b}
+
+#opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+#opt button{min-height:64px;padding:8px 4px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);line-height:1.25;cursor:pointer}
+#opt b,#opt span{display:block}#opt span{font-size:15px}
+#opt button[aria-pressed=true]{background:#0b5f6b;border-color:#0b5f6b;color:#fff}
+#ctl h2{font-size:17px;margin-top:18px}
+</style>
+<section class="in" id="ctl">
+<div class="row"><label for="n"><b data-t="rpm"></b></label><output id="rpm" for="n"></output></div>
+<input id="n" type="range" min="50" max="120" step="1" value="60">
+<div class="pre"><button data-n="60">Low</button><button data-n="100">Normal</button><button data-n="118">High</button></div>
+<h2 data-t="meas"></h2>
+<div id="opt"><button id="ov"></button><button id="ob"></button><button id="os"></button></div>
+<div id="warn" role="status"></div>
+</section>
+<style>
+#cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,4vw,56px);padding-block:14px 26px}
+.st{font-weight:700;margin:2px 0 10px}
+.m{margin-top:10px;font-size:16px}.m div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:8px}
+.m b{font-variant-numeric:tabular-nums}.m i{display:block;height:12px;background:var(--line);border-radius:3px;overflow:hidden}
+.m i::before{content:"";display:block;height:100%;width:var(--w);background:var(--f);transition:width .3s}
+
+#tab{padding-block:4px 30px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}td{font-variant-numeric:tabular-nums}td b{display:block}
+</style>
+<section class="in" id="cmp"></section>
+<section class="in" id="tab"><h2 id="tt"></h2><table><thead><tr><th data-t="m"></th><th data-t="front"></th><th data-t="rear"></th></tr></thead><tbody id="tb"></tbody></table></section>
+<style>
+#vane{background:#0b2e36;color:#fff}#vane .in{padding-block:24px}#vane p{max-width:66ch;margin-top:6px}#c2{height:230px;margin-top:10px}
+</style>
+<section id="vane"><div class="in"><h2 data-t="vh"></h2><p id="vp"></p><canvas id="c2" role="img"></canvas></div></section>
+<style>
+#how{padding-block:28px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px clamp(18px,4vw,48px);margin-top:14px}
+h3{margin:0 0 4px;font-size:19px}.g p+p{margin-top:8px}
+#why{background:light-dark(#e3f0f1,#0f2f37)}#why .in{padding-block:26px 30px}#why ol{padding-left:1.3em;margin:12px 0;max-width:66ch}#why li{margin:6px 0}#res{font-weight:700;font-size:19px;max-width:60ch}
+#two{padding-block:28px 6px}#two h3{color:var(--fast)}
+#note{padding-block:24px 40px;color:var(--soft);font-size:15px}#note p{max-width:72ch;margin-top:8px}
+</style>
+<section id="why"><div class="in"><h2 id="wt"></h2><ol id="wl"></ol><p id="res"></p></div></section>
+<section class="in" id="how"><h2 data-t="hh"></h2><div class="g" id="hg"></div></section>
+<section class="in" id="two"><h2 data-t="ch"></h2><div class="g" id="cg"></div></section>
+<section class="in" id="note"></section>
+<script>
+{
+const $=i=>document.getElementById(i),AR=4.017,STALL=.65,CHOKE=.865,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const L={
+tr:{h1:'Kompresörde stall ve choke',speed:'Hız',dens:'Yoğunluk',stop:'Durdur',go:'Oynat',rpm:'Devir (RPM)',meas:'Stall önlemleri: dokun, aç',m:'Önlem',front:'Ön taraf',rear:'Arka taraf',
+slow:'Zemin: stall tarafı',fast:'choke tarafı',thin:'Az yoğun',thick:'Çok yoğun',inl:'Ön: hava girişi →',out:'Arka: çıkış →',
+on:'Açık',off:'Kapalı',act:'Devrede',fix:'Sabit',two:'Çift şaft',one:'Tek şaft',shaft:'Şaft',none:'Önlem yok',all:'Hepsi birlikte',
+st:{stall:'Stall',choke:'Choke',near:"Choke'a yakın",ok:'Normal'},
+rows:['Hava (Ca)','Pale (U)','Dönme (Cθ)','Etkin oran','Yoğunluk'],x:' kat',tt:p=>p+' devirde önlemlerin etkisi',
+w:{rc:'Choke uyarısı: arkada basınç yetersiz, az sıkışan hava dar kesiti tıkadı.',fs:'Stall uyarısı: ön kademelerde akış paleden ayrıldı.',rs:'Stall uyarısı: arka kademelerde akış paleden ayrıldı.',fc:'Dikkat: ön kademeler geçirebileceği maksimum debiye yaklaşıyor (choke).',ok:'Akış düzgün: stall veya choke yok.',bl:'Bleed valve bu devirde açık: itki kaybı olur, EGT artar. Normalde kapalıdır.'},
+low:['Low RPM: arka tıkanır, ön stall olur',['Devir düşük, hava az sıkışır. Arkada basınç ve yoğunluk yetersiz kalır.','Hacmi büyük kalan hava, dar kesitte pale hızına göre fazla hızlanır: arka choke.','Arka tıkanınca kompresörden geçen debi kısıtlanır.','Öndeki hava pale hızına göre çok yavaşlar ve paleden ayrılır: ön stall.']],
+ok:['Normal devir: ön ve arka uyumlu',['Hava, kanalın daralmasına uygun miktarda sıkışır.','Eksenel hız önden arkaya yaklaşık aynı kalır.','Hava paleye uygun hızda gelir ve tutunur.']],
+high:['High RPM: arka stall olur',['Devir tasarımın üstünde, hava öngörülenden fazla sıkışır.','Arkada yoğunluk çok artar, hava yavaşlar.','Pale hızı artmışken hava ona yetişemez ve paleden ayrılır: arka stall.','Önde debi çok yüksektir, ön kademeler maksimum debiye yaklaşır: ön choke sınırı.']],
+r:{none:'Önlem kapalı. Yukarıdan birini aç ve farkı izle.',clean:'Bu devirde önlem gerekmiyor.',good:'Açık önlemlerle stall önlendi.',goodc:'Açık önlemlerle stall önlendi, arkadaki choke azaldı ama sürüyor.',bad:'Açık önlemler bu devirde stall\'ı gidermeye yetmiyor.'},
+vh:'VIGV havayı nasıl döndürür?',v0:'Palelere üstten bakış, ön kademe. Hava rotora düz giriyor.',v1:a=>`Palelere üstten bakış, ön kademe. VIGV havayı dönüş yönüne ${a}° çeviriyor. Pale havaya göre daha yavaş dönüyormuş gibi olur, etkin oran yükselir.`,v2:'Palelere üstten bakış, ön kademe. Bu durumda vane tam açık, hava rotora düz giriyor.',
+hh:'Önlemler ne yapar?',how:[['VIGV / VSV: havanın yönünü değiştirir','Low RPM\'de kapanma yönünde döner, ön stall\'ı önler. Debiyi biraz azalttığı için arkadaki choke da bir miktar hafifler.','High RPM\'de tam açıktır. Yalnızca ön kademelerde olduğu için arka stall\'a doğrudan çare olmaz.'],['Bleed valve: fazla havayı atar','Low RPM\'de açılır. Hava tıkalı arka tarafı atlar, öndeki akış hızlanır ve ön stall önlenir.','High RPM\'de açılırsa arka basınç düşer ve stall biraz hafifler, ama itki kaybı ve EGT artışı olur.'],['Çift şaft: her taraf kendi devrinde döner','Low RPM\'de LP yavaş, HP hızlı döner. Önde pale havaya uyar, arkada pale hızlı havaya yetişir.','High RPM\'de HP, LP\'ye göre daha az hızlanır. Arkadaki yavaş havayla uyum korunur. İki uçta da yardımcı olan tek önlem budur.']],
+ch:'Choke önde ve arkada neden farklı?',cg:[['Arkada: basınç yetersiz (low RPM)','Ön kademeler havayı yeterince sıkıştıramaz. Hacmi büyük kalan hava dar çıkış kesitine sığmaz ve arka kademeler tıkanır.'],['Önde: maksimum debi sınırı (high RPM)','Devir arttıkça kompresör daha çok hava çeker. Hava ses hızına ulaşınca ön kesit geçirebileceği en yüksek debiye gelir, devir artsa da debi artmaz.']],
+note:['Moleküllerin akış hızı hava hızını (Ca), sıklığı yoğunluğu gösterir. Fark kolay görülsün diye hız farkı animasyonda büyütülmüştür; gerçek oranlar için sayılara bak. Dönen girdaplar akışın paleden ayrıldığı yerdir.','Ca = ṁ / (ρ × A), U = π × D × N / 60, etkin oran = Ca / (U − Cθ). Oran 0,65\'in altına inince stall, 0,865\'in üstüne çıkınca choke uyarısı verilir. Yoğunluk girişteki havaya göredir.','Değerler ve önlemlerin etki miktarları temsilidir, belirli bir motora ait değildir. Gerçekte choke, pale aralığındaki hava Mach 1\'e ulaşınca olur. Devir, düzeltilmiş devir (N/√θ) olarak düşünülmelidir. Gerçek motorda bu önlemler birlikte ve FADEC/FCU kontrolünde çalışır.']},
+en:{h1:'Compressor stall and choke',speed:'Velocity',dens:'Density',stop:'Pause',go:'Play',rpm:'Speed (RPM)',meas:'Stall protection: tap to switch on',m:'Protection',front:'Front',rear:'Rear',
+slow:'Background: stall side',fast:'choke side',thin:'Low density',thick:'High density',inl:'Front: air inlet →',out:'Rear: exit →',
+on:'Open',off:'Closed',act:'Active',fix:'Fixed',two:'Twin spool',one:'Single spool',shaft:'Spool',none:'No protection',all:'All together',
+st:{stall:'Stall',choke:'Choke',near:'Near choke',ok:'Normal'},
+rows:['Air (Ca)','Blade (U)','Swirl (Cθ)','Effective ratio','Density'],x:'×',tt:p=>'Effect of each protection at '+p+' RPM',
+w:{rc:'Choke warning: rear pressure is too low, so poorly compressed air blocks the narrow passage.',fs:'Stall warning: flow has separated from the front stage blades.',rs:'Stall warning: flow has separated from the rear stage blades.',fc:'Caution: the front stages are approaching their maximum mass flow (choke).',ok:'Smooth flow: no stall or choke.',bl:'Bleed valve is open at this speed: thrust is lost and EGT rises. It is normally closed.'},
+low:['Low RPM: the rear chokes, the front stalls',['RPM is low, so the air is compressed too little. Rear pressure and density stay too low.','The air keeps a large volume and moves too fast relative to the blades in the narrow passage: rear choke.','The blocked rear limits mass flow through the whole compressor.','Front air becomes too slow relative to the blades and separates: front stall.']],
+ok:['Normal RPM: front and rear are matched',['The air is compressed by the amount the narrowing passage was designed for.','Axial velocity stays about the same from front to rear.','Air meets the blades at the right speed and stays attached.']],
+high:['High RPM: the rear stalls',['RPM is above design, so the air is compressed more than intended.','Rear density rises too much and the air slows down.','The blades are faster but the air cannot keep up, so it separates: rear stall.','Mass flow at the front is very high, close to its maximum: front choke limit.']],
+r:{none:'Protection is off. Switch one on above and watch the change.',clean:'No protection is needed at this speed.',good:'The active protection prevents the stall.',goodc:'The active protection prevents the stall. Rear choke is reduced but still present.',bad:'The active protection is not enough to clear the stall at this speed.'},
+vh:'How does the VIGV turn the air?',v0:'Front stage seen from above the blades. Air enters the rotor straight.',v1:a=>`Front stage seen from above the blades. The VIGV turns the air ${a}° toward the direction of rotation. To the air, the blade seems to move more slowly, so the effective ratio rises.`,v2:'Front stage seen from above the blades. Here the vanes are fully open and air enters the rotor straight.',
+hh:'What does each protection do?',how:[['VIGV / VSV: changes the direction of the air','At low RPM the vanes move toward closed and prevent front stall. They also reduce mass flow slightly, which eases rear choke a little.','At high RPM they are fully open. They are fitted only to the front stages, so they do not directly cure rear stall.'],['Bleed valve: releases excess air','It opens at low RPM. Air bypasses the blocked rear, front flow speeds up and front stall is prevented.','If opened at high RPM, rear pressure drops and stall eases a little, but thrust is lost and EGT rises.'],['Twin spool: each end turns at its own speed','At low RPM the LP turns slowly and the HP faster. Front blades match the slow air, and rear blades keep up with the fast air.','At high RPM the HP speeds up less than the LP, so it stays matched to the slow rear air. It is the only one that helps at both ends.']],
+ch:'Why is choke different at the front and rear?',cg:[['Rear: not enough pressure (low RPM)','The front stages cannot compress the air enough. Its large volume does not fit through the narrow exit passage, so the rear stages choke.'],['Front: maximum mass flow limit (high RPM)','As RPM rises, the compressor draws in more air. Once the air reaches the speed of sound, the front passage is at its maximum flow and more RPM adds no more.']],
+note:['The speed of the molecules shows air velocity (Ca) and their spacing shows density. Speed differences are exaggerated in the animation so they are easy to see; use the numbers for the actual ratios. Spinning eddies mark where flow separates from the blade.','Ca = ṁ / (ρ × A), U = π × D × N / 60, effective ratio = Ca / (U − Cθ). A ratio below 0.65 triggers the stall warning and above 0.865 the choke warning. Density is relative to inlet air.','Values, including the size of each effect, are illustrative and do not belong to a specific engine. In reality, choke occurs when air between the blades reaches Mach 1. Treat RPM as corrected speed (N/√θ). In a real engine these protections work together under FADEC/FCU control.']}};
+let lang=location.hash==='#en'?'en':'tr',opt={v:0,b:0,s:0},mode='v',target=.6,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,ps=[],p2=[],acc=0,sp=[0,0,0],W=0,H=0,W2=0,H2=0;
+// Uç değerler hesaplanır, aradaki kademeler geometrik olarak doldurulur
+function ends(n,o){
+  let rr=(1+.744*n*n)**2.5,U=200*n,cf=U*.75*Math.sqrt(rr/AR),cr=cf*AR/rr,uf=U,ur=U,bl=0,k=0;
+  const tl=clamp((1-n)/.4,0,1.1),th=clamp((n-1)/.2,0,1);
+  if(o.b){const a=1.02+.29*tl,b=1.04-.12*tl,d=.9+.07*Math.min(1,tl);cf*=a;cr*=b;rr*=d;bl=1-b*d/a}
+  if(o.s){uf*=1-.23*tl+.08*th;ur*=1+.3*tl-.12*th}
+  if(o.v){k=clamp(uf/cf-1/.75,0,.8);cf*=1-.125*k;cr*=1-.0625*k;rr*=1-.0625*k}
+  return{n,rr,cf,cr,uf,ur,ct:k*cf,k,bl,pf:cf/(uf-k*cf),pr:cr/ur}}
+let cur=ends(.6,opt);
+const ca=(m,s)=>m.cf*(m.cr/m.cf)**s,phi=(m,s)=>m.pf*(m.pr/m.pf)**s,rho=(m,s)=>m.rr**s;
+// Görünen hız: önden arkaya fark göze çarpsın diye büyütülür
+const vis=(m,s)=>(ca(m,s)/150)**1.7*.42,M=130;
+const state=(p,n)=>p<STALL?'stall':p>CHOKE?(n<1?'choke':'near'):'ok';
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),rgb=(c,a=1)=>`rgba(${c},${a})`;
+const SL=[70,175,255],MID=[240,248,248],FA=[255,104,56],D0=[48,92,102],D1=[255,226,84];
+const col=(m,s)=>{if(mode==='d')return mix(D0,D1,clamp((rho(m,s)-1)/5,0,1));const p=phi(m,s);return p<.75?mix(MID,SL,clamp((.75-p)/.13,0,1)):mix(MID,FA,clamp((p-.75)/.17,0,1))};
+const cv=$('c'),g=cv.getContext('2d'),c2=$('c2'),h2=c2.getContext('2d'),F='Barlow,Arial';
+const X=p=>W*(.1+.8*p),TOP=52,hh=s=>(H-TOP-46)*AR**-s,cl=p=>clamp(p,0,1),R=Math.random,BV=.46;
+const pc=v=>lang==='tr'?'%'+Math.round(v):Math.round(v)+'%';
+function seed(){ps=[];for(let p=-.14;p<1.14;){const s=cl(p);if(p<BV||R()>cur.bl)ps.push({p,v:R(),k:R()*6.3,o:0});p+=vis(cur,s)/vis(cur,0)/M}p2=[...Array(70)].map(()=>({x:R(),y:R()}))}
+function step(dt){
+  const t=ends(target,opt),e=Math.min(1,dt*4);for(const k in cur)cur[k]+=(t[k]-cur[k])*e;
+  sp[0]+=dt*cur.uf/200;sp[1]+=dt*cur.ur/200;sp[2]+=dt;
+  for(const q of ps){if(q.o){q.o+=dt*1.8;q.p+=dt*.05;continue}
+    const s=cl(q.p),a=q.p;let v=vis(cur,s);if(phi(cur,s)<STALL)v*=1+.75*Math.sin(sp[2]*5+q.k);q.p+=v*dt;q.k+=dt;
+    if(a<BV&&q.p>=BV&&!q.d){q.d=1;if(R()<cur.bl)q.o=.01}}
+  ps=ps.filter(q=>q.p<1.14&&q.o<1);
+  acc+=M*vis(cur,0)*dt;while(acc>1){acc--;ps.push({p:-.14-R()*.01,v:R(),k:R()*6.3,o:0})}
+  if(W2)for(const q of p2){const v=vis(cur,0)*W2*dt*.9;q.x+=v/W2;q.y+=slope(q.x)*v/H2;if(q.x>1){q.x=0;q.y=R()}q.y=(q.y+1)%1}
+}
+const slope=x=>x<.3?0:x<.58?cur.k:cur.k+.45;
+function pill(t,x,al,c){g.font='700 16px '+F;const w=g.measureText(t).width+22,l=al==='l'?x:x-w;g.fillStyle=c;g.beginPath();g.roundRect(l,8,w,30,6);g.fill();g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.fillText(t,l+11,24)}
+function eddy(c,x,y,r0){c.strokeStyle='#fff';c.lineWidth=2.2;c.beginPath();for(let a=0;a<9;a+=.3){const r=r0*a/9,t=a-sp[2]*5;c.lineTo(x+Math.cos(t)*r,y+Math.sin(t)*r)}c.stroke()}
+function draw(){
+  if(!W)return;const m=cur,T=L[lang],N=40;g.clearRect(0,0,W,H);
+  const hub=(a,b)=>{for(let i=0;i<=N;i++){const p=a+(b-a)*i/N;g.lineTo(X(p),TOP+hh(cl(p)))}};
+  const gr=g.createLinearGradient(X(0),0,X(1),0);for(let i=0;i<=8;i++)gr.addColorStop(i/8,rgb(col(m,i/8),mode==='d'?.5:.3));
+  g.beginPath();g.moveTo(W,TOP);g.lineTo(0,TOP);hub(-.13,1.13);g.closePath();g.fillStyle='#061d23';g.fill();g.fillStyle=gr;g.fill();
+  const drum=(a,b,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(X(a),H-28);hub(a,b);g.lineTo(X(b),H-28);g.closePath();g.fill()};
+  if(opt.s){drum(-.13,.505,'#476f79');drum(.52,1.13,'#7a5c86');g.font='600 15px '+F;g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='right';g.fillText('LP '+pc(m.uf/2),X(.49),H-42);g.textAlign='center';g.fillText('HP '+pc(m.ur/2),X(.8),H-42)}else drum(-.13,1.13,'#476f79');
+  g.fillStyle='#8fb0b7';g.fillRect(0,TOP-7,W,7);
+  const bx=X(BV),bw=clamp(W*.022,7,20);
+  g.fillStyle='#0b2e36';if(opt.b)g.fillRect(bx-9,TOP-8,18,9);g.save();g.translate(bx-9,TOP-4);g.rotate(opt.b?-1.2:0);g.fillStyle='#ffd23f';g.fillRect(0,-4,18,6);g.restore();
+  g.font='600 14px '+F;g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.fillText('Bleed',bx+13,TOP-18);
+  for(let i=0;i<6;i++){const s=i/5,x=X(s*.94),h=hh(s*.94),z=sp[opt.s&&i>2?1:0];
+    g.fillStyle='#c9dadd';g.fillRect(x-bw/2,TOP+3,bw,h-3);
+    g.fillStyle='#6f919a';const gap=Math.max(9,h/7),o=(z*110)%gap;g.save();g.beginPath();g.rect(x-bw/2,TOP+3,bw,h-3);g.clip();for(let y=TOP-gap+o;y<TOP+h;y+=gap)g.fillRect(x-bw/2,y,bw,gap*.4);g.restore();
+    const vv=opt.v&&i<3;g.fillStyle=vv?'#ffd23f':'#7d9ea6';g.fillRect(x+bw*.85,TOP,bw*.4,h-3);
+    if(!i){g.fillStyle=opt.v?'#ffd23f':'#7d9ea6';g.fillRect(x-bw*1.4,TOP,bw*.4,h-3)}}
+  g.lineCap='round';
+  for(const q of ps){const s=cl(q.p),st=phi(m,s)<STALL,h=hh(s);let x=X(q.p),y=TOP+5+q.v*(h-10)+(st?Math.sin(sp[2]*5+q.k*3)*Math.min(8,h*.09):0),l=vis(m,s)*W*.075;
+    const cc=mode==='d'?col(m,s):[255,255,255];g.strokeStyle=rgb(cc,.45);g.lineWidth=2;g.beginPath();
+    if(q.o){y=y+(2-y)*q.o;x=bx+(q.v-.5)*10;g.moveTo(x,y+9);g.lineTo(x,y)}else{g.moveTo(x-l,y);g.lineTo(x,y)}g.stroke();g.fillStyle=rgb(cc);g.beginPath();g.arc(x,y,2.6,0,6.3);g.fill()}
+  for(let i=0;i<6;i++){const s=i/5;if(phi(m,s)>=STALL)continue;const h=hh(s),r=clamp(h*.13,8,20),x=Math.min(X(s*.94)+W*.07,W-r-3);for(const f of h>90?[.2,.52,.82]:[.5])eddy(g,x,TOP+h*f,r)}
+  const a=state(m.pf,target),b=state(m.pr,target),C={stall:'#0a66c2',choke:'#c23a10',near:'#9a5200'};
+  if(C[a])pill(T.st[a],10,'l',C[a]);if(C[b])pill(T.st[b],W-10,'r',C[b]);
+  g.font='600 15px '+F;g.fillStyle='#fff';g.textAlign='left';g.fillText(T.inl,10,H-13);g.textAlign='right';g.fillText(T.out,W-10,H-13);
+  draw2(a)}
+function draw2(st){
+  const c=h2,m=cur,P=46,y0=26,y1=H2-26;if(!W2)return;c.clearRect(0,0,W2,H2);c.save();c.beginPath();c.rect(0,y0,W2,y1-y0);c.clip();c.fillStyle='#061d23';c.fillRect(0,0,W2,H2);
+  c.lineCap='round';c.lineWidth=2.4;
+  for(const q of p2){const x=q.x*W2,y=q.y*H2,s=slope(q.x),l=vis(m,0)*W2*.075,d=Math.hypot(1,s);c.strokeStyle='rgba(255,255,255,.45)';c.beginPath();c.moveTo(x-l/d,y-l*s/d);c.lineTo(x,y);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(x,y,2.6,0,6.3);c.fill()}
+  const blade=(x,y,a,w,f)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=f;c.beginPath();c.moveTo(-w/2,0);c.quadraticCurveTo(-w*.1,-w*.24,w/2,0);c.quadraticCurveTo(0,w*.02,-w/2,0);c.fill();c.restore()};
+  for(let y=0;y<H2+P;y+=P)blade(W2*.27,y,Math.atan(m.k),46,opt.v?'#ffd23f':'#9fbcc3');
+  const o=(sp[0]*70)%P;for(let y=-P+o;y<H2+P;y+=P){blade(W2*.6,y,-.8,50,'#dfeaec');if(st==='stall')eddy(c,W2*.6+10,y-24,11)}
+  c.restore();
+  c.fillStyle='#fff';c.font='600 15px '+F;c.textBaseline='middle';c.textAlign='center';c.fillText('VIGV',W2*.27,12);c.fillText('Rotor',W2*.6,12);
+  c.textAlign='left';c.fillText('Ca = '+Math.round(m.cf)+' m/s',2,H2-11);c.textAlign='center';c.fillText('Cθ = '+Math.round(m.ct),W2*.5,H2-11);c.textAlign='right';c.fillText('U = '+Math.round(m.uf)+' m/s ↓',W2-2,H2-11)}
+const CL={stall:'--slow',choke:'--fast',near:'--fast',ok:'--ok'};
+const par=a=>a.map(([h,...p])=>`<article><h3>${h}</h3>${p.map(x=>`<p>${x}</p>`).join('')}</article>`).join('');
+function ui(){
+  const T=L[lang],n=target,m=ends(n,opt),z=ends(n,{}),a=state(m.pf,n),b=state(m.pr,n),fmt=(x,d=0)=>x.toLocaleString(lang==='tr'?'tr-TR':'en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+  $('rpm').textContent=pc(n*100);$('n').setAttribute('aria-valuetext',pc(n*100));
+  document.querySelectorAll('.pre button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===Math.round(n*100)));
+  [['ov','v','VIGV / VSV',T.act,T.fix],['ob','b','Bleed valve',T.on,T.off],['os','s',T.shaft,T.two,T.one]].forEach(([i,k,t,y,x])=>{$(i).setAttribute('aria-pressed',!!opt[k]);$(i).innerHTML=`<b>${t}</b><span>${opt[k]?y:x}</span>`});
+  const w=[];if(b==='choke')w.push(['choke',T.w.rc]);if(a==='stall')w.push(['stall',T.w.fs]);if(b==='stall')w.push(['stall',T.w.rs]);if(a==='near'||a==='choke')w.push(['near',T.w.fc]);if(!w.length)w.push(['ok',T.w.ok]);if(opt.b&&n>=.95)w.push(['near',T.w.bl]);
+  const h=w.map(([c,t])=>`<p class="w-${c}">${t}</p>`).join('');if($('warn').innerHTML!==h)$('warn').innerHTML=h;
+  $('cmp').innerHTML=[[T.front,a,m.cf,m.uf,m.ct,m.pf,1],[T.rear,b,m.cr,m.ur,0,m.pr,m.rr]].map(([t,s,c,u,ct,p,r])=>`<div><h2>${t}</h2><p class="st" style="color:var(${CL[s]})">${T.st[s]}</p>`+[[fmt(c)+' m/s',c/300,CL[s]],[fmt(u)+' m/s',u/300,'--soft'],[fmt(ct)+' m/s',ct/300,'--soft'],[fmt(p,2),p/1.3,CL[s]],[fmt(r,1)+T.x,r/6.5,'--ink']].map(([v,q,f],i)=>`<div class="m"><div><span>${T.rows[i]}</span><b>${v}</b></div><i style="--w:${clamp(q*100,0,100)}%;--f:var(${f})"></i></div>`).join('')+'</div>').join('');
+  $('tt').textContent=T.tt(pc(n*100));
+  $('tb').innerHTML=[[T.none,{}],['VIGV / VSV',{v:1}],['Bleed valve',{b:1}],[T.two,{s:1}],[T.all,{v:1,b:1,s:1}]].map(([t,o])=>{const e=ends(n,o);return`<tr><th>${t}</th>`+[e.pf,e.pr].map(p=>{const s=state(p,n);return`<td><b style="color:var(${CL[s]})">${T.st[s]}</b>${fmt(p,2)}</td>`}).join('')+'</tr>'}).join('');
+  $('vp').textContent=!opt.v?T.v0:m.k>.02?T.v1(Math.round(Math.atan(m.k)*57.3)):T.v2;
+  const zs=z.pf<STALL||z.pr<STALL,D=T[z.pf<STALL?'low':z.pr<STALL?'high':'ok'],any=opt.v||opt.b||opt.s;
+  $('wt').textContent=D[0];$('wl').innerHTML=D[1].map(x=>`<li>${x}</li>`).join('');
+  $('res').textContent=!zs?T.r.clean:!any?T.r.none:a==='stall'||b==='stall'?T.r.bad:b==='choke'?T.r.goodc:T.r.good}
+function key(){const v=mode==='v',T=L[lang];$('mv').setAttribute('aria-pressed',v);$('md').setAttribute('aria-pressed',!v);$('k1').textContent=v?T.slow:T.thin;$('k2').textContent=v?T.fast:T.thick;$('bar').style.background=`linear-gradient(90deg,${(v?[SL,MID,FA]:[D0,D1]).map(c=>rgb(c)).join()})`;$('play').textContent=run?T.stop:T.go}
+function setLang(l){lang=l;const T=L[l];document.documentElement.lang=l;document.title=T.h1;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);$('ltr').setAttribute('aria-pressed',l==='tr');$('len').setAttribute('aria-pressed',l==='en');cv.setAttribute('aria-label',T.h1);c2.setAttribute('aria-label',T.vh);$('hg').innerHTML=par(T.how);$('cg').innerHTML=par(T.cg);$('note').innerHTML=T.note.map(x=>`<p>${x}</p>`).join('');key();ui();draw()}
+const upd=()=>{ui();if(!run){cur=ends(target,opt);seed();draw()}},set=n=>{target=n/100;$('n').value=n;upd()};
+const q=(lo,hi,f)=>{for(let n=lo;n<=hi;n++)if(f(ends(n/100,{})))return(n-50)/70*100},qa=q(50,100,m=>m.pf>=STALL),qb=q(100,120,m=>m.pr<STALL);
+$('n').style.setProperty('--tr',`linear-gradient(90deg,var(--slow) ${qa}%,var(--line) ${qa}% ${qb}%,var(--slow) ${qb}%)`);
+$('n').oninput=e=>set(+e.target.value);document.querySelectorAll('.pre button').forEach(x=>x.onclick=()=>set(+x.dataset.n));
+for(const[i,k]of[['ov','v'],['ob','b'],['os','s']])$(i).onclick=()=>{opt[k]=opt[k]?0:1;upd()};
+$('mv').onclick=()=>{mode='v';key();draw()};$('md').onclick=()=>{mode='d';key();draw()};$('ltr').onclick=()=>setLang('tr');$('len').onclick=()=>setLang('en');
+let last=0;const loop=t=>{if(!run)return;const dt=clamp((t-last)/1000||0,0,.05);last=t;step(dt);draw();requestAnimationFrame(loop)};
+$('play').onclick=()=>{run=!run;key();if(run){last=performance.now();requestAnimationFrame(loop)}};
+const fit=(c,x)=>{const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);return[r.width,r.height]};
+const ro=new ResizeObserver(()=>{[W,H]=fit(cv,g);[W2,H2]=fit(c2,h2);draw()});
+const hot=window.claude?.hot,start=d=>{if(d?.mode==='d')mode='d';if(d?.lang==='en'||d?.lang==='tr')lang=d.lang;for(const k in opt)opt[k]=d?.opt?.[k]?1:0;target=clamp(+d?.n||60,50,120)/100;$('n').value=target*100;cur=ends(target,opt);seed();setLang(lang);ro.observe(cv);if(run)requestAnimationFrame(loop)};
+hot?.snapshot?.(()=>({n:Math.round(target*100),mode,lang,opt}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>

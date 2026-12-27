@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uçak AC jeneratör sistemi</title>
+<meta name="description" content="Uçak AC jeneratör sistemi: etkileşimli eğitim simülasyonu. Interactive aircraft AC generator system simulator (CSDU, exciter, GCB, BTB, paralleling).">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1f20);--ink:light-dark(#10292b,#e6f3f1);--soft:light-dark(#4b6567,#a3bfbd);--teal:light-dark(#0c7f7b,#45c9c0);--field:light-dark(#8428c9,#cf95ff);--line:light-dark(#b9c8c8,#3d5859);--part:light-dark(#dfe9e8,#25403f);--metal:light-dark(#9fb2b2,#5d7a7a);--pa:light-dark(#d32f24,#ff7467);--pb:light-dark(#a87400,#f2c033);--pc:light-dark(#2460c8,#7fb0ff);--band:light-dark(#1f9a94,#12595a);--warn:#ffb000;--bad:light-dark(#c4221a,#ff7a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:230px}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.08;margin:0}h2{font-size:25px}p{margin:6px 0 0;max-width:66ch}
+button{font:600 15px/1.2 Barlow,"Segoe UI",sans-serif;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--part);color:var(--ink);padding:8px 12px;cursor:pointer}
+button:focus-visible,input:focus-visible,g[tabindex]:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font:500 14px Barlow,"Segoe UI",sans-serif;fill:var(--ink)}
+.wrap{max-width:1240px;margin:auto;padding:0 max(14px,3vw)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:36px 44px;padding-block:28px}
+section{scroll-margin-top:12px}
+html[lang=tr] span[lang=en],html[lang=en] span[lang=tr]{display:none}
+.lang{float:right;display:flex;gap:4px;margin-left:12px}.lang button{background:#0b3738;color:#fff;border-color:#7fc4bf;min-width:48px}.lang button[aria-pressed=true]{background:#fff;color:#0b3738}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&family=Barlow:wght@400;500;600;700&display=swap">
+</head><body>
+
+<style>header{background:var(--band);color:#fff;padding-block:18px}header h1{font-size:clamp(32px,5vw,46px)}header p{font-size:17px}</style>
+<header><div class="wrap"><div class="lang" role="group" aria-label="Dil / Language"><button id="lang-tr" lang="tr" aria-label="Türkçe">TR</button><button id="lang-en" lang="en" aria-label="English">EN</button></div><h1><span lang="tr">Uçak AC jeneratör sistemi</span><span lang="en">Aircraft AC generator system</span></h1><p><span lang="tr">Üç motor, üç jeneratör, tek senkron bara. Şemadaki kesicilere dokunarak aç ve kapat.</span><span lang="en">Three engines, three generators, one sync bus. Tap the breakers in the schematic to open and close them.</span></p></div></header>
+
+<style>
+.sw{cursor:pointer}.sw line.b{transition:transform .25s;transform-box:view-box}
+.flow{stroke-dasharray:5 7;stroke-width:3;fill:none}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tabs button[aria-pressed=true]{background:var(--teal);color:var(--bg);border-color:var(--teal)}
+.sli{display:grid;grid-template-columns:1fr auto;gap:0 12px;margin-top:12px;font-weight:500}.sli input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--teal)}
+.sli output{font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+<main class="wrap"><div class="two">
+<section id="sema"><h2><span lang="tr">Sistem şeması</span><span lang="en">System schematic</span></h2><p id="semaTxt"><span lang="tr">Akan çizgiler gücün yönünü gösterir.</span><span lang="en">Moving lines show the direction of power.</span></p>
+<svg id="sys" viewBox="0 0 400 372" role="group" aria-label="Üç jeneratörlü tek hat şeması" data-tr="Üç jeneratörlü tek hat şeması" data-en="Single-line diagram with three generators"></svg>
+<label class="sli" for="n2"><span lang="tr">Motor devri (N2)</span><span lang="en">Engine speed (N2)</span><output id="n2o"></output><input id="n2" type="range" min="60" max="100" value="85"></label>
+</section>
+<section id="kesit"><h2><span lang="tr">Bir kanalın içi</span><span lang="en">Inside one channel</span></h2>
+<div class="tabs" id="tabs"></div>
+<svg id="cut" viewBox="0 0 400 312" role="img" aria-label="Dişli kutusu, CSDU ve fırçasız jeneratör kesiti" data-tr="Dişli kutusu, CSDU ve fırçasız jeneratör kesiti" data-en="Cutaway of gearbox, CSDU and brushless generator"></svg>
+<p id="cutTxt"></p>
+</section></div></main>
+
+<style>
+#panel{background:var(--band);color:#fff;padding-block:28px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.col{background:#0b3738;border-radius:10px;padding:8px;display:grid;gap:8px;align-content:start}.col h3{text-align:center;font-size:20px;padding:4px}
+.lamp{background:#062324;color:#7fa09f;border-radius:4px;min-height:46px;display:grid;place-items:center;text-align:center;font:700 13px/1.1 Barlow,sans-serif;padding:4px 2px}
+.lamp.on{background:var(--warn);color:#241700}
+.lamp.on.blink{animation:bl .8s steps(2,jump-none) infinite}@keyframes bl{50%{background:#8f6300;color:#fff}}
+.col button{background:#e4eeec;color:#10292b;border:0;padding:6px 2px;font-size:14px;min-height:52px}.col button span{display:block;font-weight:700}
+.col button.on{box-shadow:inset 0 -5px #13a59b}.col button.off{box-shadow:inset 0 -5px #8b9c9b}.col button.arm{box-shadow:inset 0 -5px var(--warn)}
+.col button.dis{background:#b3190f;color:#fff}.col button.dis.open{background:#ff3b2c;outline:3px solid #fff}.col button.dis:disabled{background:#4b2b29;color:#e5c4c0;cursor:default}
+.gau{display:grid;gap:0;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}.gau b{font-size:19px;line-height:1.25}
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.fl button{flex:1 1 150px;background:#0b3738;color:#fff;border-color:#7fc4bf}
+.fl button[aria-pressed=true]{background:var(--warn);color:#241700}
+#panel h3.f{margin-top:22px;font-size:20px}
+</style>
+<section id="panel"><div class="wrap"><h2><span lang="tr">Kokpit paneli</span><span lang="en">Cockpit panel</span></h2><p><span lang="tr">Kırmızı DISCONNECT düğmesi kapaklıdır: ilk dokunuş kapağı açar, ikincisi CSDU'yu ayırır.</span><span lang="en">The red DISCONNECT button is guarded: the first tap lifts the guard, the second disconnects the CSDU.</span></p>
+<div class="cols" id="cols"></div>
+<h3 class="f"><span lang="tr">Arıza ver: </span><span lang="en">Inject a fault: </span><span id="fsel"></span></h3><div class="fl" id="faults"></div></div></section>
+
+<style>
+.read{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px;margin-top:10px}.read div{border-top:2px solid var(--line);padding-top:6px;font-size:15px;color:var(--soft)}.read b{display:block;font-size:24px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.chk{list-style:none;margin:10px 0 0;padding:0}.chk li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.chk b{color:var(--teal)}.chk .no b{color:var(--bad)}
+#syTxt{font-weight:600}
+</style>
+<div class="wrap"><div class="two">
+<section id="alt"><h2><span lang="tr">Dönen manyetik alan, üç faz</span><span lang="en">Rotating magnetic field, three phases</span></h2>
+<svg id="gen" viewBox="0 0 400 214" role="img" aria-label="Alternatör kesiti ve üç faz dalga şekli" data-tr="Alternatör kesiti ve üç faz dalga şekli" data-en="Alternator cross-section and three-phase waveform"></svg>
+<div class="read"><div><span lang="tr">Faz-nötr gerilimi</span><span lang="en">Phase-to-neutral voltage</span><b id="rV"></b></div><div><span lang="tr">Fazlar arası gerilim</span><span lang="en">Phase-to-phase voltage</span><b id="rL"></b></div><div><span lang="tr">Frekans</span><span lang="en">Frequency</span><b id="rF"></b></div><div><span lang="tr">Faz sırası</span><span lang="en">Phase sequence</span><b id="rS"></b></div></div>
+<p><span lang="tr">Frekans = kutup sayısı × devir ÷ 120. Burada 8 × </span><span lang="en">Frequency = number of poles × rpm ÷ 120. Here 8 × </span><span id="rR"></span> ÷ 120 = <span id="rF2"></span><span lang="tr"> Hz. Çizim okunması için 2 kutupludur ve çok yavaşlatılmıştır. Fazlar arası gerilim 115 × √3 ≈ 199 V'tur; anma değeri 200 V yazılır.</span><span lang="en"> Hz. For clarity, the drawing has 2 poles and is slowed down a great deal. Phase-to-phase voltage is 115 × √3 ≈ 199 V; the nominal value is written as 200 V.</span></p>
+</section>
+<section id="senk"><h2><span lang="tr">Senkronizasyon: </span><span lang="en">Synchronization: </span><span id="ssel"></span></h2><p id="syTxt"></p>
+<svg id="syn" viewBox="0 0 400 178" role="img" aria-label="Senkronoskop ve senkron lambaları" data-tr="Senkronoskop ve senkron lambaları" data-en="Synchroscope and sync lamps"></svg>
+<ul class="chk" id="chk"></ul>
+<label class="sli" for="trim"><span lang="tr">CSDU frekans ayarı</span><span lang="en">CSDU frequency trim</span><output id="trimo"></output><input id="trim" type="range" min="-5" max="5" step="0.1"></label>
+<p><span lang="tr">Tek başınayken bu ayar frekansı değiştirir. Paraleldeyken frekans ortaktır; aynı ayar jeneratörün aldığı kW payını değiştirir. İkaz akımı ise reaktif yük (kVAR) payını belirler. Uçakta kW payını yük kontrolörleri otomatik dengeler; paraleldeyken bu ayara elle dokunulmaz.</span><span lang="en">When the generator runs alone, this trim changes its frequency. In parallel the frequency is shared, so the same trim changes the generator's share of the kW load. Exciter current sets its share of the reactive load (kVAR). In the aircraft, load controllers balance the kW automatically and this trim is not touched while in parallel.</span></p>
+</section></div></div>
+
+<style>
+#who{background:var(--part);padding-block:30px}#who dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 32px;margin:16px 0 0}#who dt{font-weight:700;font-size:18px}#who dd{margin:2px 0 0}
+#log{list-style:none;padding:0;margin:12px 0 0}#log li{padding:7px 0;border-top:1px solid var(--line)}
+footer{padding-block:20px;font-size:14px;color:var(--soft)}footer a{color:inherit}
+</style>
+<section id="who"><div class="wrap"><h2><span lang="tr">Kim ne iş yapar?</span><span lang="en">What does each part do?</span></h2><dl>
+<div><dt>CSDU</dt><dd><span lang="tr">CSD (constant speed drive) de denir; jeneratörle tek gövdedeyse adı IDG'dir. Motor devri değişse de jeneratörü sabit devirde döndürür. Hidrolik düzeni gerektiğinde devir ekler veya çıkarır.</span><span lang="en">Also called a CSD (constant speed drive), or an IDG when built into one unit with the generator. Turns the generator at constant speed even as engine speed changes. Its hydraulic unit adds or subtracts speed as needed.</span></dd></div>
+<div><dt><span lang="tr">PMG ve ikazcı (exciter)</span><span lang="en">PMG and exciter</span></dt><dd><span lang="tr">PMG, kalıcı mıknatısla GCU'ya AC güç verir. GCU'nun DC akımıyla uyarılan ikazcı, rotorunda AC üretir. Dönen diyotlar bunu DC'ye çevirip ana alan sargısına verir; fırça gerekmez.</span><span lang="en">The PMG uses permanent magnets to supply AC power to the GCU. The GCU's DC energizes the exciter, which generates AC in its rotor. Rotating diodes turn that into DC for the main field winding, so no brushes are needed.</span></dd></div>
+<div><dt><span lang="tr">GCU ve gerilim regülatörü</span><span lang="en">GCU and voltage regulator</span></dt><dd><span lang="tr">Çıkışı ölçer, ikaz akımını artırıp azaltarak 115 V'u korur. Koruma rölelerine de kumanda eder.</span><span lang="en">Senses the output and holds 115 V by raising or lowering exciter current. It also controls the protection relays.</span></dd></div>
+<div><dt><span lang="tr">GCR, ikaz rölesi</span><span lang="en">GCR, generator control relay</span></dt><dd><span lang="tr">Kapalıyken ikaz akımını geçirir. Açılınca alan söner; jeneratör dönse bile yalnız birkaç voltluk artık gerilim kalır, GCB de açılır.</span><span lang="en">Passes the exciter field current when closed. When it opens, the field collapses; only a few volts of residual voltage remain even while turning, and the GCB opens too.</span></dd></div>
+<div><dt><span lang="tr">GCB, jeneratör kesicisi</span><span lang="en">GCB, generator circuit breaker</span></dt><dd><span lang="tr">Jeneratörü kendi AC barasına bağlar. Frekans veya gerilim sınır dışına çıkarsa açılır.</span><span lang="en">Connects the generator to its own AC bus. It opens if frequency or voltage goes out of limits.</span></dd></div>
+<div><dt><span lang="tr">BTB, bara bağlama kesicisi</span><span lang="en">BTB, bus tie breaker</span></dt><dd><span lang="tr">AC barayı senkron baraya bağlar. Paralel çalışmayı ve arızalı kanalın barasını beslemeyi sağlar.</span><span lang="en">Connects the AC bus to the sync bus. It allows parallel operation and keeps a failed channel's bus powered.</span></dd></div>
+</dl><h2 style="margin-top:28px"><span lang="tr">Her uçakta aynı değildir</span><span lang="en">Not every aircraft works this way</span></h2><p><span lang="tr">Jeneratörleri paralel çalıştırma B707, B727 ve B747 gibi üç ve dört motorlu uçaklarda görülür. B737 ve sonraki çift motorlu Boeing uçaklarında kanallar ayrıdır, AC kaynaklar paralele alınmaz. Bu yüzden bu sayfadaki senkron bara o uçaklara uygulanmaz.</span><span lang="en">Parallel generator operation is found on three- and four-engine aircraft such as the B707, B727 and B747. On the B737 and later twin-engine Boeings the channels are isolated and AC sources are not paralleled, so the sync bus on this page does not apply to them.</span></p><p><span lang="tr">Bu modelde BTB başlangıçta açıktır ve paralele BTB ile girilir. B707 gibi uçaklarda BTB normalde kapalıdır; jeneratör GCB senkron anda kapanarak paralele girer.</span><span lang="en">In this model the BTBs start open and generators are paralleled through the BTB. On aircraft such as the B707 the BTBs are normally closed, and a generator joins in parallel when its GCB closes in sync.</span></p><h2 style="margin-top:28px"><span lang="tr">Olay kaydı</span><span lang="en">Event log</span></h2><ol id="log"></ol></div></section>
+<footer class="wrap"><span lang="tr">Genel bir eğitim modelidir; belirli bir uçağın prosedürü değildir. Giriş devri, yağ, koruma ve senkron sınırları temsilidir; gerçek değerler uçağın el kitabındadır. 6000 rpm, 40 kVA ve 36 kW değerleri </span><span lang="en">A generic training model, not a procedure for any specific aircraft. Input speed, oil, protection and sync limits are representative; use the aircraft manual for real values. The 6000 rpm, 40 kVA and 36 kW values come from the </span><a href="https://www.707jet.com/?p=137"><span lang="tr">Boeing 707 elektrik sistemi</span><span lang="en">Boeing 707 electrical system</span></a><span lang="tr"> örneğinden alınmıştır. Paralel çalışma bilgisi: </span><span lang="en">. Parallel operation: </span><a href="https://strathprints.strath.ac.uk/55043/1/Kostakis_etal_SAE2015_evaluation_paralleled_generation_architectures_civil_aircraft_applications.pdf">SAE 2015-01-2407</a>.</footer>
+
+<style>
+#tour{position:fixed;inset:auto 0 0;background:light-dark(#0b3738,#061a1b);color:#fff;z-index:5;padding:10px max(14px,3vw) calc(10px + env(safe-area-inset-bottom,0px));border-top:3px solid var(--warn)}
+#tour>div{max-width:1180px;margin:auto}#tour p{margin:2px 0 8px;max-width:95ch;font-size:15px;line-height:1.35}#tour h3{font-size:19px}
+#ev{color:#ffd27a;font-size:14px;line-height:1.3;min-height:18px}
+#tour nav{display:flex;gap:8px}#tour nav button{flex:1;max-width:190px;background:#1b5657;color:#fff;border-color:#4f8f8d}#tour nav #next{background:var(--warn);color:#241700;border:0}
+#tour.min p,#tour.min h3{display:none}#tour.min nav{margin-top:6px}
+</style>
+<aside id="tour" aria-label="Adım adım anlatım" data-tr="Adım adım anlatım" data-en="Step-by-step tour"><div><div id="ev" aria-live="polite"></div><h3 id="tt"></h3><p id="tp"></p><nav><button id="prev"><span lang="tr">Geri</span><span lang="en">Back</span></button><button id="next"><span lang="tr">İleri</span><span lang="en">Next</span></button><button id="auto"><span lang="tr">Oynat</span><span lang="en">Play</span></button><button id="hide"><span lang="tr">Gizle</span><span lang="en">Hide</span></button></nav></div></aside>
+
+<script>
+let run=0,getState=()=>null;
+
+// L(türkçe, english) picks the text for the active language.
+function boot(lang,state){
+const id=++run,L=(tr,en)=>lang==='en'?en:tr;
+document.documentElement.lang=lang;
+document.title=L('Uçak AC jeneratör sistemi','Aircraft AC generator system');
+document.querySelectorAll('[data-en]').forEach(e=>e.setAttribute('aria-label',e.dataset[lang]));
+for(const x of['tr','en'])document.getElementById('lang-'+x).setAttribute('aria-pressed',x===lang);
+
+const $=i=>document.getElementById(i),TAU=Math.PI*2,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),wr=a=>a-TAU*Math.round(a/TAU);
+const fmt=(x,d=0)=>x.toLocaleString(L('tr-TR','en-US'),{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=x=>L('%'+fmt(x),fmt(x)+'%');
+const ek=n=>L(n+["'i","'yi","'ü"][n-1],String(n)); // Turkish case suffix
+const set=(el,t)=>{if(el.textContent!==t)el.textContent=t};
+const TR=[0,.5,-.6],LOAD=24,CAP=36;
+const mk=i=>({conn:true,field:true,gcb:true,btb:false,arm:null,trim:TR[i],drift:false,hot:false,lowp:false,rev:false,temp:95,psi:270,f:400+TR[i],fo:400,v:115,ph:i*2,kw:LOAD,t1:0,t2:0,guard:0,wt:false,wp:false});
+let G=[0,1,2].map(mk),sel=0,n2=85,goal=null,R={},clock=0;
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const logs=[];
+function say(t){logs.unshift(t);logs.length=Math.min(8,logs.length);set($('ev'),t);$('log').replaceChildren(...logs.map(x=>{const l=document.createElement('li');l.textContent=x;return l}))}
+
+/* model */
+const good=g=>g.v>90&&g.f>300;
+const srcs=x=>G.filter((g,i)=>i!==x&&g.gcb&&g.btb&&good(g));
+function refOf(i){const s=srcs(i);return s.length?{ph:s[0].ph,f:s.reduce((a,g)=>a+cl(g.f,392,408),0)/s.length,v:s.reduce((a,g)=>a+g.v,0)/s.length}:null}
+function chk(i){const g=G[i],r=refOf(i);if(!r)return{dead:true,ok:true};
+  const joined=g.gcb&&g.btb,dv=g.v-r.v,df=joined?0:g.f-r.f,dp=wr(g.ph-r.ph)*360/TAU;
+  const c={joined,dv,df,dp,V:Math.abs(dv)<=5,F:Math.abs(df)<=2,P:Math.abs(dp)<=15,S:!g.rev};c.ok=c.V&&c.F&&c.P&&c.S;return c}
+function press(i,k){const g=G[i],n=i+1;
+  if(k==='field'){g.field=!g.field;say(g.field?L(`GCR ${n} kapandı: ikaz akımı geri geldi.`,`GCR ${n} closed: exciter current is back.`):L(`GCR ${n} açıldı: ikaz akımı kesildi, manyetik alan sönüyor.`,`GCR ${n} opened: exciter current is cut, the magnetic field is collapsing.`));return}
+  if(k==='dis'){if(!g.conn)return;if(!g.guard){g.guard=4;say(L(`GEN ${n} DISCONNECT kapağı açık. Ayırmak için tekrar bas.`,`GEN ${n} DISCONNECT guard is up. Press again to disconnect.`));return}
+    g.guard=0;g.conn=false;g.arm=null;const was=g.gcb;g.gcb=false;say(L(`CSDU ${n} dişli kutusundan ayrıldı.${was?` GCB ${n} açıldı.`:''} Jeneratör duruyor; uçuşta yeniden bağlanamaz.`,`CSDU ${n} disconnected from the gearbox.${was?` GCB ${n} opened.`:''} The generator is stopping; it cannot be reconnected in flight.`));return}
+  const K=k.toUpperCase()+' '+n;
+  if(g[k]){g[k]=false;g.arm=null;say(K+L(' açıldı.',' opened.'));return}
+  if(g.arm===k){g.arm=null;say(K+L(' kapanma isteği iptal edildi.',' close request cancelled.'));return}
+  if(k==='gcb'){if(!g.conn)return say(L(`${K} kapanmaz: CSDU ayrılmış, jeneratör dönmüyor.`,`${K} will not close: the CSDU is disconnected, so the generator is not driven.`));
+    if(!g.field||g.v<105)return say(L(`${K} kapanmaz: jeneratör gerilimi yok. GCR'yi kontrol et.`,`${K} will not close: no generator voltage. Check the GCR.`));
+    if(g.f<380||g.f>420)return say(L(`${K} kapanmaz: frekans ${fmt(g.f)} Hz, sınır dışında.`,`${K} will not close: frequency ${fmt(g.f)} Hz is out of limits.`));
+    if(g.rev)return say(L(`${K} kapanmaz: faz sırası ters.`,`${K} will not close: phase sequence is reversed.`))}
+  g.arm=k}
+function tryArm(i){const g=G[i],k=g.arm;if(!k)return;const need=k==='gcb'?g.btb:g.gcb,c=chk(i),K=k.toUpperCase()+' '+(i+1);
+  if(!need||c.dead||c.ok){g[k]=true;g.arm=null;g.told=0;say(K+(need&&!c.dead?L(' senkron anda kapandı: jeneratörler paralel.',' closed in sync: generators are in parallel.'):k==='btb'?(need?L(' kapandı: senkron bara enerjilendi.',' closed: sync bus energized.'):c.dead?L(' kapandı.',' closed.'):L(` kapandı: bara ${i+1} senkron baradan besleniyor.`,` closed: bus ${i+1} is fed from the sync bus.`)):L(` kapandı: bara ${i+1} besleniyor.`,` closed: bus ${i+1} is powered.`)));return}
+  const m=!c.S?L('faz sırası ters','phase sequence reversed'):!c.F?L(`frekans farkı ${fmt(Math.abs(c.df),1)} Hz`,`frequency difference ${fmt(Math.abs(c.df),1)} Hz`):!c.V?L('gerilim farkı büyük','voltage difference too large'):L('fazların çakışması bekleniyor','phases not lined up yet');
+  if(g.told!==m){g.told=m;say(L(`${K} bekliyor: ${m}.`,`${K} waiting: ${m}.`))}}
+const rate=f=>.32*f/400+cl((f-400)*.2,-.26*f/400,.4);
+function step(dt){clock+=dt;
+  if(goal!==null){n2+=cl(goal-n2,-dt*9,dt*9);if(Math.abs(goal-n2)<.1)goal=null}
+  const inp=80*n2;
+  G.forEach((g,i)=>{const n=i+1;
+    const ft=!g.conn?0:g.drift?400*inp/6000:400+g.trim;g.f+=(ft-g.f)*(1-Math.exp(-dt/(g.conn?.7:2)));
+    const vt=g.field&&g.f>150?115*Math.min(1,g.f/360):3*g.f/400;g.v+=(vt-g.v)*(1-Math.exp(-dt/.5));
+    const tt=!g.conn?60:g.hot?185:95+(n2-85)*.3;g.temp+=(tt-g.temp)*(1-Math.exp(-dt/(g.conn?3.5:8)));
+    const pt=!g.conn?0:g.lowp?70:270;g.psi+=(pt-g.psi)*(1-Math.exp(-dt/1.5));
+    const wt=g.temp>157,wp=g.psi<140;
+    if(wt&&!g.wt)say(L(`HIGH OIL TEMP: CSDU ${n} yağı ${fmt(g.temp)} °C. Checklist uygulanır: önce yük azaltılır, gerekirse CSDU ayrılır.`,`HIGH OIL TEMP: CSDU ${n} oil at ${fmt(g.temp)} °C. Follow the checklist: reduce load first, disconnect the CSDU if needed.`));
+    if(wp&&!g.wp&&g.conn)say(L(`LOW OIL PRESS: CSDU ${n} yağ basıncı düşük. Checklist uygulanır, CSDU ayrılır.`,`LOW OIL PRESS: CSDU ${n} oil pressure is low. Follow the checklist and disconnect the CSDU.`));g.wt=wt;g.wp=wp;
+    if(g.guard)g.guard=Math.max(0,g.guard-dt);
+    const par=g.gcb&&g.btb&&srcs(i).length;
+    if(g.drift&&par&&Math.abs(g.f-400)>8){if((g.t1+=dt)>1.6){g.btb=false;g.t1=0;say(L(`Yük paylaşımı bozuldu: koruma BTB ${ek(n)} açtı, arızalı kanal yalnız kaldı.`,`Load sharing lost: protection opened BTB ${ek(n)} and isolated the faulty channel.`))}}else g.t1=0;
+    g.vo=par?refOf(i).v:g.v;
+    const lo=g.v<100,fr=!par&&(g.f<370||g.f>430);
+    if(g.gcb&&(lo||fr)){if((g.t2+=dt)>(lo?.7:2)){g.gcb=false;g.t2=0;say(lo?L(`İkaz kaybı: koruma GCB ${ek(n)} açtı.`,`Loss of field: protection opened GCB ${ek(n)}.`):L(`Frekans rölesi GCB ${ek(n)} açtı: ${fmt(g.f)} Hz.`,`The frequency relay opened GCB ${ek(n)}: ${fmt(g.f)} Hz.`))}}else g.t2=0;
+  });
+  const S=srcs(-1),fI=S.reduce((a,g)=>a+cl(g.f,392,408),0)/(S.length||1);
+  G.forEach((g,i)=>{const inS=S.includes(g);g.fo=inS&&S.length>1?fI:g.f;let r=rate(g.fo);
+    if(g.arm&&!inS){const x=refOf(i);if(x&&Math.abs(g.f-x.f)<.15)r+=.06}
+    g.ph+=TAU*r*dt});
+  if(S.length>1)S.forEach(g=>g.ph+=wr(S[0].ph-g.ph)*Math.min(1,dt*6));
+  [0,1,2].forEach(tryArm);
+  const T=srcs(-1),M=G.filter(g=>g.btb),tot=Math.min(M.length*LOAD,CAP*T.length),mf=T.reduce((a,g)=>a+cl(g.f,390,410),0)/(T.length||1);
+  let shed=false;
+  G.forEach(g=>{const own=g.gcb&&good(g);if(g.btb){g.live=T.length>0;g.load=g.live?tot/M.length:0;g.kw=own?Math.max(0,tot/T.length+(T.length>1?3*cl((CAP-tot/T.length)/6,0,1)*(cl(g.f,390,410)-mf):0)):0;if(g.live&&g.load<LOAD-.1)shed=true}
+    else{g.live=own;g.load=own?LOAD:0;g.kw=own?LOAD:0}});
+  R={S:T,sync:T.length>0,shed}}
+
+/* drawings */
+const X=[56,186,316],gear=(r,n)=>{let d='';for(let k=0;k<n*2;k++){const q=k%2?r:r-5;for(const o of[-.32,.32]){const a=(k+o)*Math.PI/n;d+=(d?'L':'M')+(q*Math.cos(a)).toFixed(1)+' '+(q*Math.sin(a)).toFixed(1)}}return d+'Z'};
+const sw=(id,x,y,lab,tag)=>`<g class="sw" id="${id}" tabindex="0" role="button" aria-label="${tag}"><rect x="${x-18}" y="${y-24}" width="88" height="48" fill="transparent"/><circle cx="${x}" cy="${y-13}" r="4" fill="var(--ink)"/><circle cx="${x}" cy="${y+13}" r="4" fill="var(--ink)"/><line class="b" id="${id}b" x1="${x}" y1="${y+13}" x2="${x}" y2="${y-13}" stroke-width="5" stroke-linecap="round" style="transform-origin:${x}px ${y+13}px"/><text x="${x+14}" y="${y+5}" style="font-weight:700">${lab}</text></g>`;
+$('sys').innerHTML=X.map((x,i)=>`<text x="${x+24}${L("\" y=\"26\">Motor ","\" y=\"26\">Engine ")}${i+1}</text><g transform="translate(${x},24)"><path id="ge${i}" d="${gear(19,10)}" fill="var(--metal)"/><circle r="5" fill="var(--bg)"/></g>
+<line x1="${x}" x2="${x}" y1="43" y2="54" stroke="var(--metal)" stroke-width="6"/><line id="cl${i}" x1="${x-11}" x2="${x+11}" y1="56" y2="56" stroke="var(--ink)" stroke-width="4"/><line x1="${x-11}" x2="${x+11}" y1="62" y2="62" stroke="var(--ink)" stroke-width="4"/><line x1="${x}" x2="${x}" y1="64" y2="122" stroke="var(--metal)" stroke-width="6"/>
+<rect id="cs${i}" x="${x-32}" y="72" width="64" height="30" rx="4" stroke-width="2"/><text id="ct${i}" x="${x}" y="92" text-anchor="middle" style="font-weight:700">CSDU</text>
+<line id="lg${i}" x1="${x}" x2="${x}" y1="164" y2="187" stroke-width="4"/><circle cx="${x}" cy="142" r="23" fill="var(--part)" id="gc${i}" stroke-width="3"/><g transform="translate(${x},142)"><g id="gr${i}"><path d="M-5-17H5V-3H-5Z" fill="var(--pa)"/><path d="M-5 3H5V17H-5Z" fill="var(--pc)"/></g></g>
+<text id="gf${i}" x="${x+28}" y="138"></text><text id="gv${i}" x="${x+28}" y="156"></text>
+${sw('gcb'+i,x,200,'GCB '+(i+1),L(`GCB ${i+1} aç/kapat`,`GCB ${i+1}: open or close`))}
+<line id="lb${i}" x1="${x}" x2="${x}" y1="213" y2="232" stroke-width="4"/>
+<rect id="bu${i}" x="${x-50}" y="230" width="112" height="24" rx="3"/><text id="bt${i}" x="${x+6}${L("\" y=\"247\" text-anchor=\"middle\" style=\"font-weight:700\">AC bara ","\" y=\"247\" text-anchor=\"middle\" style=\"font-weight:700\">AC bus ")}${i+1}</text>
+<line id="ll${i}" class="flow" x1="${x-34}" x2="${x-34}" y1="254" y2="276"/><text id="lt${i}" x="${x-32}" y="292" text-anchor="middle"></text>
+<line id="lm${i}" x1="${x}" x2="${x}" y1="254" y2="279" stroke-width="4"/>${sw('btb'+i,x,292,'BTB '+(i+1),L(`BTB ${i+1} aç/kapat`,`BTB ${i+1}: open or close`))}<line id="ln${i}" x1="${x}" x2="${x}" y1="305" y2="332" stroke-width="4"/>
+<line id="d1${i}" class="flow" x1="${x}" x2="${x}" y1="166" y2="230" style="stroke:var(--bg);pointer-events:none"/><line id="d2${i}" class="flow" x1="${x}" x2="${x}" y1="256" y2="330" style="stroke:var(--bg);pointer-events:none"/>`).join('')+`<rect id="sb" x="4" y="330" width="392" height="28" rx="3"/><text id="sbt" x="200" y="349" text-anchor="middle" style="font-weight:700"></text>`;
+
+const rot=(id,x,w,h)=>`<rect x="${x}" y="${120-h/2}" width="${w}" height="${h}" rx="2" fill="var(--metal)"/>`+[0,1,2,3].map(k=>`<line id="${id}${k}" x1="${x+2}" x2="${x+w-2}" stroke="var(--ink)" stroke-width="2"/>`).join('');
+const coil=(id,x,w)=>`<rect class="${id}" x="${x}" y="76" width="${w}" height="13" rx="2"/><rect class="${id}" x="${x}" y="151" width="${w}" height="13" rx="2"/>`;
+$('cut').innerHTML=`<text x="38" y="24" text-anchor="middle">${L("Dişli"," ")}</text><text x="38" y="41" text-anchor="middle">${L("kutusu","Gearbox")}</text><text x="128" y="41" text-anchor="middle" style="font-weight:700">CSDU</text>
+<text x="284" y="22" text-anchor="middle" style="font-weight:700">${L("Fırçasız jeneratör","Brushless generator")}</text><text x="198" y="54" text-anchor="middle">PMG</text><text x="243" y="54" text-anchor="middle">${L("İkazcı","Exciter")}</text><text x="285" y="54" text-anchor="middle">${L("Diyot","Diode")}</text><text x="348" y="54" text-anchor="middle">${L("Ana alan","Main field")}</text>
+<line x1="38" x2="76" y1="120" y2="120" stroke="var(--metal)" stroke-width="10"/><g transform="translate(38,120)"><path id="cg" d="${gear(31,14)}" fill="var(--metal)"/><circle r="8" fill="var(--bg)"/></g>
+<rect x="74" y="102" width="6" height="36" fill="var(--ink)"/><g id="shift"><rect x="81" y="102" width="6" height="36" fill="var(--ink)"/><rect x="86" y="115" width="14" height="10" fill="var(--metal)"/></g>
+<rect x="160" y="115" width="232" height="10" fill="var(--metal)"/>
+<rect id="cbox" x="98" y="68" width="64" height="104" rx="6" stroke-width="2.5"/><g transform="translate(130,120)"><rect x="-24" y="-28" width="14" height="14" fill="var(--metal)"/><rect x="-24" y="14" width="14" height="14" fill="var(--metal)"/><rect id="swash" x="-4" y="-36" width="7" height="72" rx="3" fill="var(--teal)"/><circle r="6" fill="var(--ink)"/></g>
+<rect x="178" y="68" width="216" height="104" rx="8" fill="none" stroke="var(--metal)" stroke-width="3"/>
+${coil('cp',184,28)}${rot('ra',184,28,46)}${coil('ce',224,38)}${rot('rb',224,38,46)}
+${rot('rc',273,22,40)}<path d="M278 113v14l10-7zM289 113v14" fill="var(--field)" stroke="var(--field)" stroke-width="2"/>
+<rect x="306" y="76" width="80" height="13" rx="2" fill="var(--pa)" class="cm"/><rect x="306" y="151" width="80" height="13" rx="2" fill="var(--pc)" class="cm"/>${rot('rd',306,80,54)}<rect id="glow" x="306" y="93" width="80" height="54" rx="2" fill="none" stroke="var(--field)" stroke-width="4"/>
+<g id="wf"><path id="wf1" class="flow" d="M262 120H273" style="stroke:var(--teal)"/><path id="wf2" class="flow" d="M295 120H306" style="stroke:var(--field)"/></g>
+<path id="w1" class="flow" d="M198 172V228" /><path id="w2a" d="M243 228V222M243 187V172" stroke-width="3"/><path id="w2" class="flow" d="M243 228V172"/>
+${sw('gcr',243,204,'GCR',L('İkaz rölesini aç/kapat','Open or close the generator control relay'))}
+<rect x="178" y="228" width="128" height="56" rx="5" fill="var(--part)" stroke="var(--ink)" stroke-width="1.5"/><text x="242" y="250" text-anchor="middle" style="font-weight:700">GCU</text><text x="242" y="270" text-anchor="middle">${L("gerilim regülatörü","voltage regulator")}</text>
+${['pa','pb','pc'].map((p,k)=>`<line class="out" x1="${340+k*14}" x2="${340+k*14}" y1="172" y2="288" stroke="var(--${p})" stroke-width="3"/>`).join('')}<path d="M340 256H306" stroke="var(--soft)" stroke-width="2" stroke-dasharray="3 3"/><text x="354" y="306" text-anchor="middle">${L("GCB'ye","To GCB")}</text>
+<text x="4" y="176" id="crin"></text><text x="4" y="193">${L("giriş","input")}</text><text x="130" y="192" text-anchor="middle" id="ctemp" style="font-weight:700"></text><text x="130" y="211" text-anchor="middle" id="cpsi" style="font-weight:700"></text>
+<text x="4" y="246">${L("CSDU çıkışı","CSDU output")}</text><text x="4" y="270" id="crout" style="font-size:20px;font-weight:700"></text>`;
+
+const SL=[['A',-90],['C',-30],['B',30],['A',90],['C',150],['B',210]];
+$('gen').innerHTML=`<circle cx="98" cy="106" r="94" fill="var(--metal)"/><circle cx="98" cy="106" r="60" fill="var(--bg)"/>${SL.map(([p,a],k)=>{const r=a*Math.PI/180,x=98+77*Math.cos(r),y=106+77*Math.sin(r);return`<circle cx="${x}" cy="${y}" r="15" fill="var(--bg)"/><circle id="sl${k}" cx="${x}" cy="${y}" r="15" fill="var(--p${p.toLowerCase()})"/><text x="${x}" y="${y+5}" text-anchor="middle" style="font-weight:700">${p}${k%2?'′':''}</text>`}).join('')}
+<g transform="translate(98,106)"><g id="grot"><g id="flux" fill="none" stroke="var(--field)" stroke-width="2.5">${[42,68,96].map(w=>`<path d="M0-50C${w}-70 ${w} 70 0 50"/><path d="M0-50C${-w}-70 ${-w} 70 0 50"/>`).join('')}</g><path d="M-19-50Q0-60 19-50L13-28V0H-13V-28Z" fill="var(--ink)"/><path d="M-19 50Q0 60 19 50L13 28V0H-13V28Z" fill="var(--soft)"/><text y="-30" text-anchor="middle" style="fill:var(--bg);font-weight:700">N</text><text y="42" text-anchor="middle" style="fill:var(--bg);font-weight:700">S</text></g></g>
+<line x1="208" x2="380" y1="106" y2="106" stroke="var(--line)"/><line x1="374" x2="374" y1="24" y2="188" stroke="var(--soft)" stroke-dasharray="3 4"/>${['a','b','c'].map(p=>`<path id="wv${p}" fill="none" stroke="var(--p${p})" stroke-width="3"/><circle id="wd${p}" r="5" cx="374" fill="var(--p${p})"/><text id="wt${p}" x="383" style="font-weight:700">${p.toUpperCase()}</text>`).join('')}<text x="208" y="208">${L("zaman","time")}</text>`;
+
+$('syn').innerHTML=`<circle cx="92" cy="90" r="80" fill="var(--part)" stroke="var(--metal)" stroke-width="4"/><path d="M92 90L${92-76*Math.sin(.262)} ${90-76*Math.cos(.262)}A76 76 0 0 1 ${92+76*Math.sin(.262)} ${90-76*Math.cos(.262)}Z" fill="var(--teal)" opacity=".45"/><text x="40" y="118" text-anchor="middle">${L("yavaş","slow")}</text><text x="146" y="118" text-anchor="middle">${L("hızlı","fast")}</text><line id="ndl" x1="92" y1="104" x2="92" y2="20" stroke="var(--bad)" stroke-width="6" stroke-linecap="round"/><circle cx="92" cy="90" r="8" fill="var(--ink)"/>
+<text x="196" y="20">${L("A fazları üst üste","Phase A, overlaid")}</text><path id="s1" fill="none" stroke="var(--soft)" stroke-width="3" stroke-dasharray="5 4"/><path id="s2" fill="none" stroke="var(--pa)" stroke-width="3"/>
+${[0,1,2].map(k=>`<circle cx="${220+k*52}" cy="138" r="16" fill="var(--part)" stroke="var(--metal)" stroke-width="3"/><circle id="lp${k}" cx="${220+k*52}" cy="138" r="14" fill="var(--warn)"/>`).join('')}<text x="196" y="174">${L("Lamba sönük: faz uyumlu","Lamps dark: in phase")}</text>`;
+
+$('tabs').innerHTML=G.map((_,i)=>`<button id="tab${i}">GEN ${i+1}</button>`).join('');
+$('cols').innerHTML=G.map((_,i)=>`<div class="col"><h3>GEN ${i+1}</h3><div class="lamp blink" id="lt_${i}">HIGH OIL TEMP</div><div class="lamp blink" id="lp_${i}">LOW OIL PRESS</div><div class="lamp" id="lo_${i}">BUS OFF</div><div class="gau"><b id="pf${i}"></b><span id="pv${i}"></span><span id="pk${i}"></span></div>${['field','gcb','btb','dis'].map(k=>`<button id="${k}_${i}" class="${k}"></button>`).join('')}</div>`).join('');
+const F=[['hot',L('Yağ aşırı ısınsın','Overheat the oil')],['lowp',L('Yağ basıncı düşsün','Drop the oil pressure')],['drift',L('CSDU frekansı tutamasın','CSDU loses frequency control')],['rev',L('Faz sırası ters bağlansın','Reverse the phase sequence')]];
+$('faults').innerHTML=F.map(([k,t])=>`<button id="f_${k}">${t}</button>`).join('')+L('<button id="f_reset">Kanalı yerde onar ve sıfırla</button>','<button id="f_reset">Repair and reset on the ground</button>');
+$('chk').innerHTML=[L('V|Gerilim farkı, en çok 5 V','V|Voltage difference, max 5 V'),L('F|Frekans farkı, en çok 2 Hz','F|Frequency difference, max 2 Hz'),L('P|Faz açısı farkı, en çok 15°','P|Phase angle difference, max 15°'),L('S|Faz sırası','S|Phase sequence')].map(s=>{const[k,t]=s.split('|');return`<li id="c${k}"><b></b><span>${t}</span><strong></strong></li>`}).join('');
+
+const at=(id,o)=>{const e=$(id);for(const k in o)e.setAttribute(k,o[k])};
+const wave=(x0,x1,y,amp,ph,cyc)=>{let d='';for(let x=x0;x<=x1;x+=3)d+=(d?'L':'M')+x+' '+(y-amp*Math.sin(ph-(x1-x)/(x1-x0)*TAU*cyc)).toFixed(1);return d};
+let off=0,spinE=0,tick=0;
+function draw(dt){const v=reduced?0:1;off-=dt*28*v;spinE+=dt*n2/85*110*v;
+  const lv=b=>b?'var(--teal)':'var(--line)';
+  G.forEach((g,i)=>{const deg=g.ph*360/TAU*v;
+    at('ge'+i,{transform:`rotate(${spinE})`});at('gr'+i,{transform:`rotate(${deg})`});at('cl'+i,{transform:g.conn?'':'translate(0,-5)'});
+    const bad=g.wt||g.wp||g.drift&&g.conn;at('cs'+i,{fill:bad&&g.conn?'var(--warn)':'var(--part)',stroke:g.conn?'var(--metal)':'var(--bad)'});$('ct'+i).style.fill=bad&&g.conn?'#241700':'';
+    const ok=good(g);at('gc'+i,{stroke:lv(ok)});at('lg'+i,{stroke:lv(ok)});at('lb'+i,{stroke:lv(g.live)});at('bu'+i,{fill:g.live?'var(--teal)':'var(--part)',stroke:lv(g.live)});$('bt'+i).style.fill=g.live?'var(--bg)':'';
+    at('ll'+i,{stroke:lv(g.live),'stroke-dashoffset':off});at('lm'+i,{stroke:lv(g.live)});at('ln'+i,{stroke:lv(R.sync)});
+    for(const k of['gcb','btb']){const b=$(k+i+'b');b.style.transform=g[k]?'':'rotate(-32deg)';b.setAttribute('stroke',g[k]?'var(--teal)':g.arm===k?'var(--warn)':'var(--bad)')}
+    at('d1'+i,{'stroke-dashoffset':off,opacity:g.kw>.5?1:0,'stroke-width':1.6});const net=g.kw-g.load;at('d2'+i,{'stroke-dashoffset':net>=0?off:-off,opacity:g.btb&&Math.abs(net)>.6?1:0,'stroke-width':1.6});
+  });
+  at('sb',{fill:R.sync?'var(--teal)':'var(--part)',stroke:lv(R.sync)});$('sbt').style.fill=R.sync?'var(--bg)':'';
+  const g=G[sel],exc=g.field&&g.f>150?cl(g.f/360,0,1):0,ph=g.ph*v;
+  at('cg',{transform:`rotate(${spinE})`});at('shift',{transform:g.conn?'':'translate(5,0)'});at('swash',{transform:`rotate(${g.conn&&!g.drift?(80*n2-6000)/2000*24:0})`});
+  at('cbox',{fill:(g.wt||g.wp)&&g.conn?'var(--warn)':'var(--part)',stroke:g.conn?'var(--metal)':'var(--bad)'});
+  for(const[id,h]of[['ra',46],['rb',46],['rc',40],['rd',54]])for(let k=0;k<4;k++){const a=ph+k*TAU/4,y=120+h/2*.94*Math.cos(a);at(id+k,{y1:y,y2:y,opacity:Math.max(0,Math.sin(a))*.55})}
+  const pmg=g.f>150;document.querySelectorAll('.cp').forEach(e=>e.setAttribute('fill',pmg?'var(--teal)':'var(--line)'));document.querySelectorAll('.ce').forEach(e=>e.setAttribute('fill',exc?'var(--field)':'var(--line)'));
+  document.querySelectorAll('.cm').forEach(e=>e.setAttribute('opacity',.2+.8*cl(g.v/115,0,1)));document.querySelectorAll('.out').forEach(e=>e.setAttribute('opacity',.2+.8*cl(g.v/115,0,1)));
+  at('glow',{opacity:exc});at('wf',{opacity:exc});at('wf1',{'stroke-dashoffset':off});at('wf2',{'stroke-dashoffset':off});at('w1',{stroke:pmg?'var(--teal)':'var(--line)','stroke-dashoffset':pmg?off:0});at('w2a',{stroke:exc?'var(--field)':'var(--line)'});at('w2',{stroke:'var(--field)',opacity:exc,'stroke-dashoffset':off});
+  $('gcrb').style.transform=g.field?'':'rotate(-32deg)';$('gcrb').setAttribute('stroke',g.field?'var(--field)':'var(--bad)');
+  at('grot',{transform:`rotate(${ph*360/TAU})`});at('flux',{opacity:exc});
+  const amp=72*g.v/115,cyc=1.6*g.f/400,sh={a:0,b:g.rev?TAU/3:-TAU/3,c:g.rev?-TAU/3:TAU/3};
+  /* field sweeps clockwise: A at top, B at +120, C at +240 */
+  const base=ph+TAU/4;
+  for(const p of'abc'){const y=amp*Math.sin(base+sh[p]);at('wv'+p,{d:wave(208,374,106,amp,base+sh[p],cyc)});at('wd'+p,{cy:106-y});at('wt'+p,{y:111-y})}
+  SL.forEach(([p],k)=>at('sl'+k,{opacity:Math.abs(Math.sin(base+{A:0,B:-TAU/3,C:TAU/3}[p]))*cl(g.v/115,0,1)}));
+  const c=chk(sel),r=refOf(sel),dp=c.dead?0:wr(g.ph-r.ph);at('ndl',{transform:`rotate(${dp*360/TAU} 92 90)`,opacity:c.dead||g.v<20?.2:1});
+  const b=clock*TAU*.32*v;at('s1',{d:wave(196,390,72,r?32:0,b,2)});at('s2',{d:wave(196,390,72,32*g.v/115,b+dp,2)});
+  for(let k=0;k<3;k++)at('lp'+k,{opacity:c.dead?0:Math.abs(Math.sin(dp/2+(g.rev?k*TAU/6:0)))*cl(g.v/115,0,1)});
+  if(tick++%6===0)texts(c)}
+function texts(c){const g=G[sel];
+  G.forEach((g,i)=>{set($('gf'+i),fmt(g.fo)+' Hz');set($('gv'+i),fmt(g.vo)+' V');set($('lt'+i),fmt(g.load)+' kW');
+    $('lt_'+i).classList.toggle('on',g.wt);$('lp_'+i).classList.toggle('on',g.wp);$('lo_'+i).classList.toggle('on',!g.live);
+    set($('pf'+i),fmt(g.fo)+' Hz');set($('pv'+i),fmt(g.vo)+' V');set($('pk'+i),fmt(g.kw)+' kW');
+    const B=(k,a,t,cls)=>{const e=$(k+'_'+i),h=`${a}<span>${t}</span>`;if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}e.className=k+' '+cls};
+    B('field',L('GCR (ikaz)','GCR (field)'),g.field?L('Kapalı','Closed'):L('Açık','Open'),g.field?'on':'off');for(const k of['gcb','btb'])B(k,k.toUpperCase(),g[k]?L('Kapalı','Closed'):g.arm===k?L('Bekliyor','Waiting'):L('Açık','Open'),g[k]?'on':g.arm===k?'arm':'off');
+    B('dis',g.conn?(g.guard?L('Kapak açık','Guard up'):'CSDU'):'CSDU',g.conn?(g.guard?L('BAS, AYIR','PRESS NOW'):'DISCONNECT'):L('AYRILDI','DISCONN.'),g.guard?'open':'');$('dis_'+i).disabled=!g.conn;$('tab'+i).setAttribute('aria-pressed',i===sel)});
+  set($('sbt'),R.sync?(R.S.length>1?L(`Senkron bara: ${R.S.length} jeneratör paralel`,`Sync bus: ${R.S.length} generators in parallel`):L('Senkron bara enerjili','Sync bus energized')):L('Senkron bara enerjisiz','Sync bus dead'));
+  set($('semaTxt'),R.shed?L('Kaynak yetmiyor: bazı yükler otomatik atıldı.','Not enough capacity: some loads were shed automatically.'):R.S.length>1?L('Paralel çalışma: kaynaklar toplam yükü paylaşıyor.','Parallel operation: the generators share the total load.'):L('Jeneratörler paralel değil. Akan çizgiler gücün yönüdür.','Generators are not in parallel. Moving lines show the direction of power.'));
+  set($('n2o'),pct(n2));if(document.activeElement!==$('n2')||goal!==null)$('n2').value=n2;
+  if(document.activeElement!==$('trim'))$('trim').value=g.trim;set($('trimo'),(g.trim>0?'+':'')+fmt(g.trim,1)+' Hz');
+  set($('fsel'),'GEN '+(sel+1));set($('ssel'),'GEN '+(sel+1));for(const[k]of F)$('f_'+k).setAttribute('aria-pressed',g[k]);
+  set($('crin'),fmt(80*n2)+' rpm');const rp=Math.round(g.fo*15);set($('crout'),fmt(rp)+' rpm');set($('ctemp'),fmt(g.temp)+' °C');set($('cpsi'),fmt(g.psi)+' psi');
+  $('ctemp').style.fill=g.wt?'var(--bad)':'';$('cpsi').style.fill=g.wp?'var(--bad)':'';
+  set($('cutTxt'),!g.conn?L('CSDU ayrık. Dişli kutusu dönüyor ama güç jeneratöre geçmiyor; gerilim ve frekans sıfıra iner.','CSDU disconnected. The gearbox turns but no power reaches the generator; voltage and frequency fall to zero.'):!g.field?L('GCR açık. Rotor dönüyor ama ikaz akımı yok; yalnız birkaç voltluk artık gerilim kalır.','GCR open. The rotor turns without exciter current; only a few volts of residual voltage remain.'):g.drift?L('CSDU hız düzeltmesi yapamıyor. Frekans artık motor devrini izliyor.','The CSDU cannot correct speed. Frequency now follows engine speed.'):L('PMG → GCU → GCR → ikazcı → diyotlar → ana alan. Mor yollar DC, turkuaz yollar AC\'dir. Eğik plaka devir farkını telafi eder.','PMG → GCU → GCR → exciter → diodes → main field. Purple paths are DC, turquoise paths are AC. The tilting plate makes up the speed difference.'));
+  set($('rV'),fmt(g.vo)+' V');set($('rL'),fmt(g.vo*Math.sqrt(3))+' V');set($('rF'),fmt(g.fo,1)+' Hz');set($('rS'),g.v<20?L('Yok','None'):g.rev?L('A-C-B, ters','A-C-B, reversed'):'A-B-C');set($('rR'),fmt(rp));set($('rF2'),fmt(rp*8/120));
+  const vals=c.dead?{}:{V:fmt(Math.abs(c.dv),1)+' V',F:fmt(Math.abs(c.df),1)+' Hz',P:fmt(Math.abs(c.dp))+'°',S:g.rev?'A-C-B':'A-B-C'};
+  for(const k of'VFPS'){const e=$('c'+k);e.className=c.dead||c[k]?'':'no';set(e.children[0],c.dead?'·':c[k]?'✓':'✕');set(e.children[2],vals[k]||L('Referans yok','No reference'))}
+  set($('syTxt'),c.dead?(R.sync?L('Senkron barayı şu an yalnız bu jeneratör besliyor.','Only this generator is feeding the sync bus right now.'):L('Senkron bara enerjisiz: ilk BTB doğrudan kapanır.','The sync bus is dead: the first BTB closes directly.')):c.joined?L('Paralel: aynı frekansta, aynı fazda kilitli.','In parallel: locked at the same frequency and phase.'):!g.conn?L('CSDU ayrık: bu jeneratör paralele alınamaz.','CSDU disconnected: this generator cannot be paralleled.'):c.ok?L('Uygun an: kesici şimdi kapanabilir.','In sync: the breaker can close now.'):g.arm?L('Kapanma istendi, röle uygun anı bekliyor.','Close requested; the relay is waiting for the right moment.'):L('Kesiciye bas: röle dört koşul sağlanınca kapatır.','Press the breaker: the relay closes it once all four conditions are met.'))}
+
+/* tour */
+const base=(par)=>{G=[0,1,2].map(mk);n2=85;goal=null;if(par)G.forEach(g=>{g.btb=true;g.ph=0})};
+const T=[
+[L('Normal çalışma','Normal operation'),L('Her motor kendi jeneratörünü çevirir. GCB kapalı, BTB açık: üç bara birbirinden bağımsız beslenir.','Each engine turns its own generator. GCBs closed, BTBs open: the three buses are fed independently.'),'sema',()=>{sel=0}],
+[L('İkaz akımı manyetik alanı kurar','Exciter current builds the magnetic field'),L('PMG GCU\'yu besler. GCU, GCR üzerinden ikazcıya DC verir. İkazcının ürettiği AC\'yi dönen diyotlar DC\'ye çevirir; ana rotor elektromıknatıs olur.','The PMG supplies the GCU. The GCU sends DC to the exciter through the GCR. Rotating diodes rectify the exciter output and turn the main rotor into an electromagnet.'),'kesit',()=>{sel=0}],
+[L('Mekanik güç elektriğe döner','Mechanical power becomes electricity'),L('Dönen alan stator sargılarını sırayla keser. Üç faz 120° arayla doğar: 115/200 V, 400 Hz, A-B-C.','The rotating field cuts the stator windings in turn. Three phases appear 120° apart: 115/200 V, 400 Hz, A-B-C.'),'alt',()=>{sel=0}],
+[L('CSDU devri sabit tutar','The CSDU holds speed constant'),L('Motor devri şimdi yükseliyor. Dişli kutusu hızlanıyor, plaka açısı değişiyor, çıkış 6000 rpm\'de kalıyor.','Engine speed is now rising. The gearbox speeds up, the plate angle changes, and the output stays at 6000 rpm.'),'kesit',()=>{sel=0;n2=65;goal=98}],
+[L('BTB ile paralele geçiş','Paralleling through the BTBs'),L('BTB 1 enerjisiz senkron barayı enerjiler. Diğerleri gerilim, frekans, faz açısı ve faz sırası uyunca kapanır.','BTB 1 energizes the dead sync bus. The others close once voltage, frequency, phase angle and phase sequence match.'),'senk',()=>{sel=1;G.forEach(g=>g.arm='btb')}],
+[L('Kokpite uyarı gelir','A warning reaches the cockpit'),L('CSDU 2 yağ kaçırıyor: önce LOW OIL PRESS, ardından HIGH OIL TEMP yanar.','CSDU 2 is leaking oil: LOW OIL PRESS lights first, then HIGH OIL TEMP.'),'panel',()=>{base(1);sel=1;G[1].lowp=G[1].hot=true}],
+[L('CSDU frekansı tutamıyor','The CSDU cannot hold frequency'),L('Frekans kayınca koruma önce BTB 2\'yi, sonra GCB 2\'yi açar. Bara 2 enerjisiz kalır.','As frequency drifts, protection opens BTB 2, then GCB 2. Bus 2 loses power.'),'sema',()=>{base(1);sel=1;G[1].drift=true}],
+['DISCONNECT',L('CSDU 2 dişli kutusundan ayrıldı. Jeneratör yavaşlayıp durur, artık üretemez. Bağlantı ancak yerde yenilenir.','CSDU 2 is disconnected from the gearbox. The generator slows to a stop and can no longer produce power. It can only be reconnected on the ground.'),'kesit',()=>{base(1);sel=1;Object.assign(G[1],{drift:true,f:453,btb:false,gcb:false,guard:1});press(1,'dis')}],
+[L('Bara 2 yine de beslenir','Bus 2 is still powered'),L('BTB 2 kapanınca bara 2 senkron baradan güç alır. BTB\'si zaten kapalı olan uçaklarda bu geçiş kendiliğinden olur. Kalan iki jeneratör toplam 72 kW yükü yaklaşık yarı yarıya paylaşır.','When BTB 2 closes, bus 2 takes power from the sync bus. On aircraft whose BTB is already closed, this transfer happens by itself. The two remaining generators split the 72 kW total load about equally.'),'sema',()=>{base(1);sel=1;Object.assign(G[1],{conn:false,f:0,v:0,psi:0,btb:false,gcb:false,arm:'btb'})}]];
+let ti=0,timer=0;
+function go(k,scroll){ti=(k+T.length)%T.length;const[t,p,a,f]=T[ti];base(0);set($('ev'),'');set($('tt'),`${t} (${ti+1}/${T.length})`);set($('tp'),p);f();tick=0;if(scroll)$(a).scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'})}
+const stop=()=>{clearInterval(timer);timer=0;set($('auto'),L('Oynat','Play'))};
+$('next').onclick=()=>{stop();go(ti+1,1)};$('prev').onclick=()=>{stop();go(ti-1,1)};
+$('auto').onclick=()=>{if(timer)return stop();set($('auto'),L('Durdur','Stop'));go(ti,1);timer=setInterval(()=>ti===T.length-1?stop():go(ti+1,1),11000)};
+$('hide').onclick=()=>{const m=$('tour').classList.toggle('min');set($('hide'),m?L('Göster','Show'):L('Gizle','Hide'))};
+
+const hit=(el,fn)=>{el.addEventListener('click',()=>{stop();fn()});if(el.tagName==='g')el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stop();fn()}})};
+G.forEach((_,i)=>{for(const k of['gcb','btb']){hit($(k+i),()=>{sel=i;press(i,k)})}for(const k of['field','gcb','btb','dis'])hit($(k+'_'+i),()=>{sel=i;press(i,k)});hit($('tab'+i),()=>{sel=i})});
+hit($('gcr'),()=>press(sel,'field'));
+for(const[k]of F)hit($('f_'+k),()=>{const g=G[sel],n=sel+1;if(k!=='rev'&&!g.conn)return say(L(`CSDU ${n} zaten ayrık. Önce yerde sıfırla.`,`CSDU ${n} is already disconnected. Reset it on the ground first.`));
+  if(k==='rev'){if(g.gcb)return say(L(`Faz sırasını değiştirmek için önce GCB ${ek(n)} aç.`,`Open GCB ${ek(n)} before changing the phase sequence.`));g.rev=!g.rev;return say(g.rev?L(`GEN ${n} çıkışı ters bağlandı: A-C-B.`,`GEN ${n} output is wired in reverse: A-C-B.`):L(`GEN ${n} faz sırası düzeldi: A-B-C.`,`GEN ${n} phase sequence corrected: A-B-C.`))}
+  g[k]=!g[k];say(g[k]?{hot:L(`CSDU ${n} yağı ısınıyor.`,`CSDU ${n} oil is heating up.`),lowp:L(`CSDU ${n} yağ basıncı düşüyor.`,`CSDU ${n} oil pressure is dropping.`),drift:L(`CSDU ${n} artık devri düzeltemiyor.`,`CSDU ${n} can no longer correct speed.`)}[k]:L(`CSDU ${n} arızası kaldırıldı.`,`CSDU ${n} fault cleared.`))});
+hit($('f_reset'),()=>{const p=G[sel].btb;G[sel]=Object.assign(mk(sel),{gcb:false,btb:p,f:0,v:0,psi:0,wp:true});say(L(`GEN ${sel+1} onarıldı ve dönmeye başladı. Hazır olunca GCB'yi kapat.`,`GEN ${sel+1} is repaired and turning. Close the GCB when it is ready.`))});
+$('n2').oninput=e=>{stop();goal=null;n2=+e.target.value};$('trim').oninput=e=>{stop();G[sel].trim=+e.target.value};
+
+let last=0;function loop(t){if(run!==id){clearInterval(timer);return}const dt=cl((t-last)/1000,0,.05);last=t;step(dt);draw(dt);requestAnimationFrame(loop)}
+function start(d){go(d&&d.ti||0);if(d&&d.G){G=d.G;sel=d.sel;n2=d.n2}step(.001);draw(0);requestAnimationFrame(loop)}
+set($('auto'),L('Oynat','Play'));set($('hide'),$('tour').classList.contains('min')?L('Göster','Show'):L('Gizle','Hide'));
+$('log').replaceChildren();
+getState=()=>({G,sel,n2,ti});
+start(state);
+}
+
+function pick(lang){try{localStorage.setItem('lang',lang)}catch{}boot(lang,getState())}
+document.getElementById('lang-tr').onclick=()=>pick('tr');
+document.getElementById('lang-en').onclick=()=>pick('en');
+let first='tr';
+try{first=localStorage.getItem('lang')||first}catch{}
+if(/^#(tr|en)$/.test(location.hash))first=location.hash.slice(1); // index.html#en opens in English
+boot(first==='en'?'en':'tr',null);
+</script></body></html>
