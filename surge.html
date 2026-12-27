@@ -50,7 +50,8 @@ canvas{display:block;width:100%}#c{height:clamp(260px,42vw,380px)}
 #ba{margin-top:16px;display:grid;gap:12px}#ba .h{display:flex;justify-content:space-between;align-items:baseline}#ba .h b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
 .ld{position:relative;height:26px;background:var(--line);border-radius:4px;margin-top:4px}.ld i{position:absolute;inset:0 auto 0 0;border-radius:4px;width:var(--w);background:var(--f);transition:width .4s}.ld u{position:absolute;top:-5px;bottom:-5px;left:var(--l);width:4px;background:var(--ink);transition:left .4s}
 .lg{font-size:15px;color:var(--soft)}#msg{margin-top:10px;font-weight:600}
-#vb{background:#0b2e36;color:#fff;border-radius:6px;padding:14px;margin-top:14px}#c3{height:200px;margin-top:8px}
+#c4{height:230px;margin-top:16px}#aoa{font-size:24px;font-weight:700;line-height:1.2;margin-top:4px}#aoa small{display:block;font-size:16px;font-weight:500;color:#b9d0d4;margin-top:2px}.tk{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}.tk span::before{content:"";display:inline-block;width:22px;height:4px;border-radius:2px;background:var(--k);vertical-align:middle;margin-right:7px}
+#vb p.tk,#vb #tx{margin-top:8px}#vb{background:#0b2e36;color:#fff;border-radius:6px;padding:14px;margin-top:14px}#c3{height:200px;margin-top:8px}
 #warn{padding:12px 14px;border-radius:6px;font-weight:600;color:#fff;margin-block:14px}
 #warn button{display:block;min-height:44px;margin-top:10px;padding:0 16px;border:0;border-radius:6px;background:#fff;color:#8c2408;font-weight:700;cursor:pointer}
 </style>
@@ -62,7 +63,7 @@ canvas{display:block;width:100%}#c{height:clamp(260px,42vw,380px)}
 <div id="warn"></div>
 <h2 data-t="sh"></h2><div class="b" style="--k:4" id="sol"></div>
 <div id="ba"></div><p id="msg"></p>
-<div id="vb"><p id="vp"></p><canvas id="c3" role="img"></canvas></div>
+<div id="vb"><p id="vp"></p><canvas id="c3" role="img"></canvas><canvas id="c4" role="img"></canvas><p id="aoa"></p><p class="tk"><span style="--k:#62bdff" id="k_c"></span><span style="--k:#c9d6d9" id="k_u"></span><span style="--k:#ff9a4d" id="k_w"></span></p><p id="tx"></p></div>
 <h2 data-t="cau"></h2><div class="b" style="--k:2" id="cau"></div>
 </section>
 <style>
@@ -88,7 +89,7 @@ h3{margin:0 0 4px;font-size:19px}.g ol{margin:0;padding-left:1.3em}.g li{margin:
 {
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),R=Math.random;
 const L={
-tr:{h1:'Kompresörde surge',stop:'Durdur',go:'Oynat',fuel:'Yakıt artışı (geri basınç)',pre:['Normal','Ani gaz','Aşırı yakıt'],rh:'Motor devri',load:'Çubuk: kompresörün yükü (basınç ÷ debi). Dik çizgi: surge sınırı. Çubuk çizgiyi geçerse surge olur.',bef:'Önce (çözüm yok)',aft:'Sonra (açık çözümlerle)',nom:'Surge',mg:'marj ',was:'önce',now:'sonra',
+tr:{tri:{c:'havanın gerçek hızı',u:'palenin hızı (U)',w:'palenin gördüğü hava',ex:'Pale aşağı inerken hava ona aşağıdan geliyormuş gibi olur. VIGV havayı aynı yöne, aşağı çevirirse bu göreli hız azalır ve hücum açısı küçülür.',i:'Hücum açısı',no:'VIGV düz olsaydı ',rev:'Hava ters akıyor',v:'Hız üçgeni',b:'Rotor palesi'},h1:'Kompresörde surge',stop:'Durdur',go:'Oynat',fuel:'Yakıt artışı (geri basınç)',pre:['Normal','Ani gaz','Aşırı yakıt'],rh:'Motor devri',load:'Çubuk: kompresörün yükü (basınç ÷ debi). Dik çizgi: surge sınırı. Çubuk çizgiyi geçerse surge olur.',bef:'Önce (çözüm yok)',aft:'Sonra (açık çözümlerle)',nom:'Surge',mg:'marj ',was:'önce',now:'sonra',
 ms:{v0:'VIGV/VSV: hava döndürülür, surge sınırı sağa kayar.',v1:'VIGV/VSV: High RPM\'de zaten tam açık, ek etkisi yok.',b0:'Bleed valve: hava dışarı atılır, yük azalır.',b1:'Bleed valve: High RPM\'de etkisi az, itki kaybettirir. Normalde kapalıdır.',f:'FADEC: yakıt kısılır, yük azalır.',t:'Çift şaft: LP ve HP ayrı devirde döner, surge sınırı sağa kayar.',n:'Bir çözüm aç, farkı burada gör.'},
 vp:['VIGV\'ye üstten bakış: vane sabit, hava rotora düz giriyor.',a=>`VIGV'ye üstten bakış: vane kapanma yönünde döndü, havayı rotorun dönüş yönüne ${a}° çeviriyor.`,'VIGV\'ye üstten bakış: High RPM\'de vane tam açık, hava düz giriyor.'],
 sh:'Çözümler: dokun, aç',cau:'Surge\'ü kolaylaştıran etkenler',m:'Çözüm',res:'Sonuç',sm:'Surge marjı',
@@ -103,7 +104,7 @@ soh:'Çözümler neyi değiştirir?',so:[['VIGV / VSV','Low RPM\'de kapanma yön
 reh:'Surge olursa ne yapılır?',re:[['Belirtiler',['Patlama sesi ve titreşim','EGT\'nin hızla artması','RPM ve EPR dalgalanması, itki kaybı','Girişten veya egzozdan alev']],['Genel müdahale',['Gaz kolu yumuşakça geri çekilir, yakıt ve geri basınç azalır.','EGT, RPM ve titreşim izlenir.','Düzelirse gaz yavaşça açılır.','Düzelmezse veya limit aşılırsa motor, prosedüre göre kapatılır.']],['Yerde bakım',['Boroskopla pale ve sıcak bölüm kontrolü','VSV ve bleed valve ayar ve çalışma kontrolü','Kompresör yıkama','FADEC kayıtları ve sensör kontrolü']]],
 dih:'Stall ile surge farkı',di:[['Nerede','Bazı pale veya kademelerde','Tüm kompresörde'],['Akış','Paleden ayrılır, ileri akış sürebilir','Kesilir veya tersine döner'],['Ses','Uğultu, titreşim','Güçlü patlama sesleri'],['İlişki','Surge\'ü başlatabilir','Yayılan stall\'ın sonucudur']],
 note:['Surge gerçekte saniyede birkaç kez tekrarlanabilir. Burada izlenebilsin diye yavaşlatıldı.','Hareket, basitleştirilmiş bir surge modeliyle (Greitzer) hesaplanır. Surge marjı = (surge noktasındaki basınç / debi) ÷ (çalışma noktasındaki basınç / debi) − 1.','Yüzdeler ve çözümlerin etki miktarları temsilidir, belirli bir motora ait değildir. Uçakta ve bakımda her zaman onaylı uçuş ve bakım dokümanları geçerlidir.']},
-en:{h1:'Compressor surge',stop:'Pause',go:'Play',fuel:'Fuel increase (back pressure)',pre:['Normal','Throttle slam','Excess fuel'],rh:'Engine speed',load:'Bar: load on the compressor (pressure ÷ flow). Vertical line: surge limit. If the bar passes the line, surge occurs.',bef:'Before (no solution)',aft:'After (active solutions)',nom:'Surge',mg:'margin ',was:'before',now:'after',
+en:{tri:{c:'actual air velocity',u:'blade speed (U)',w:'air as the blade sees it',ex:'As the blade moves down, the air seems to come at it from below. When the VIGV turns the air the same way, down, this relative speed drops and the angle of attack gets smaller.',i:'Angle of attack',no:'With straight VIGV: ',rev:'Air is flowing backward',v:'Velocity triangle',b:'Rotor blade'},h1:'Compressor surge',stop:'Pause',go:'Play',fuel:'Fuel increase (back pressure)',pre:['Normal','Throttle slam','Excess fuel'],rh:'Engine speed',load:'Bar: load on the compressor (pressure ÷ flow). Vertical line: surge limit. If the bar passes the line, surge occurs.',bef:'Before (no solution)',aft:'After (active solutions)',nom:'Surge',mg:'margin ',was:'before',now:'after',
 ms:{v0:'VIGV/VSV: the air is turned and the surge limit moves right.',v1:'VIGV/VSV: already fully open at high RPM, so no extra effect.',b0:'Bleed valve: air is released and the load drops.',b1:'Bleed valve: little effect at high RPM, and thrust is lost. It is normally closed.',f:'FADEC: fuel is held back and the load drops.',t:'Twin spool: LP and HP turn at different speeds and the surge limit moves right.',n:'Switch on a solution to see the difference here.'},
 vp:['VIGV seen from above: vanes fixed, air enters the rotor straight.',a=>`VIGV seen from above: the vanes have moved toward closed and turn the air ${a}° in the direction of rotation.`,'VIGV seen from above: fully open at high RPM, air enters straight.'],
 sh:'Solutions: tap to switch on',cau:'Factors that make surge easier',m:'Solution',res:'Result',sm:'Surge margin',
@@ -134,7 +135,7 @@ const vel=x=>loc(x)*.5*(x>.72?1.5:1)*(.45+.55*kk);
 function seed(){parts=[];p3=[...Array(60)].map(()=>({x:R(),y:R()}));for(let x=-.03;x<1.03;x+=.0085)parts.push({x:x+R()*.008,v:R(),k:R()*6,h:x>.63?1:0})}
 const nn=()=>sol[3]?(hi?[1.02,.97]:[.72,1.25]):[1,1],bf=()=>sol[1]?(hi?.08:.24):0;
 function sim(dt){
-  kk+=((hi?1:.72)-kk)*Math.min(1,dt*3);turn+=((sol[0]&&!hi?.7:0)-turn)*Math.min(1,dt*3);
+  kk+=((hi?1:.72)-kk)*Math.min(1,dt*3);turn+=((sol[0]&&!hi?.36:0)-turn)*Math.min(1,dt*3);
   const N=8,d=dt*4.2/N,B=2.5,o=phi;
   for(let i=0;i<N;i++){phi+=d*B*(psi(phi,m)-P+(R()-.5)*.01);P=Math.max(.05,P+d*(phi-pt())/B)}
   const dp=(phi-o)/dt;tm+=dt;
@@ -172,7 +173,7 @@ function draw(){if(!W)return;const T=L[lang],X=x=>x*W;g.clearRect(0,0,W,H);g.sav
   const bw=clamp(W*.018,6,16),bl=(x,t)=>{const y=hy(x),a=y-TOP-3,hp=two&&x>BX&&x<.8,spn=hp?sH:spin;g.fillStyle=hp?'#e3cdea':t&&!two?'#e2c7a4':'#c9e2e6';g.fillRect(X(x)-bw/2,TOP+3,bw,a);g.save();g.beginPath();g.rect(X(x)-bw/2,TOP+3,bw,a);g.clip();g.fillStyle=hp?'#8a5f98':t&&!two?'#8f6f4c':'#4f8a96';const q=Math.max(9,a/7);for(let y1=TOP-q+(spn*150)%q;y1<y;y1+=q)g.fillRect(X(x)-bw/2,y1,bw,q*.4);g.restore();g.fillStyle=!t&&sol[0]&&x<.33?'#ffd23f':'#7d9ea6';g.fillRect(X(x)+bw*.8,TOP,bw*.4,a)};
   for(let i=0;i<6;i++)bl(.19+i*.058,0);bl(.77,1);bl(.822,1);
   // VIGV: kapanınca yandan görünen genişliği daralır
-  {const x=X(.155),w=Math.max(4,W*.03*Math.cos(turn*1.3));g.fillStyle=sol[0]?'#ffd23f':'#7d9ea6';g.fillRect(x-w/2,TOP,w,hy(.155)-TOP-2)}
+  {const x=X(.155),w=Math.max(4,W*.03*Math.cos(turn*2.5));g.fillStyle=sol[0]?'#ffd23f':'#7d9ea6';g.fillRect(x-w/2,TOP,w,hy(.155)-TOP-2)}
   // bleed
   const bx=X(BX);g.fillStyle='#0b2e36';if(sol[1])g.fillRect(bx-9,TOP-8,18,9);g.save();g.translate(bx-9,TOP-4);g.rotate(sol[1]?-1.2:0);g.fillStyle='#ffd23f';g.fillRect(0,-4,18,6);g.restore();
   g.font='600 14px '+F;g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.fillText('Bleed',bx+30,TOP-18);if(bang<=0){g.textAlign='center';g.fillText('VIGV',X(.155),TOP-18)}
@@ -203,7 +204,31 @@ function map(){if(!W2)return;const T=L[lang],l=30,b=30,X=p=>l+(p*kk+.3)/1.12*(W2
   h.save();h.translate(13,H2/2);h.rotate(-Math.PI/2);h.fillText(T.ay.replace('↑','→'),0,0);h.restore();
   h.fillStyle='#ffab8f';h.textAlign='left';const q=sl(.42/kk);h.fillText(T.sl,X(q[0])+12,Y(q[1])+8)}
 const c3=$('c3'),z=c3.getContext('2d');
-function vane(){if(!W3)return;const Pp=46;z.clearRect(0,0,W3,H3);z.save();z.beginPath();z.rect(0,24,W3,H3-24);z.clip();z.fillStyle='#061d23';z.fillRect(0,0,W3,H3);
+
+// Hız üçgeni ve hücum açısı: pale açısı 50° sabit, geliş açısı = atan((U − Cθ) / Ca)
+const c4=$('c4'),y4=c4.getContext('2d'),PA=50;let W4=0,H4=0,lastA='';
+function triangle(ca,u,ct,bad){if(!W4)return;const T=L[lang].tri,c=y4,rad=Math.PI/180,be=Math.atan2(u-ct,ca)/rad,be0=Math.atan2(u,ca)/rad,inc=Math.round(be-PA),rev=ca<=0;
+  c.clearRect(0,0,W4,H4);c.lineCap='round';c.lineJoin='round';
+  const ar=(x0,y0,x1,y1,k,w=3.5)=>{const a=Math.atan2(y1-y0,x1-x0),h=9;if(Math.hypot(x1-x0,y1-y0)<3)return;c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.moveTo(x1-h*Math.cos(a-.5),y1-h*Math.sin(a-.5));c.lineTo(x1,y1);c.lineTo(x1-h*Math.cos(a+.5),y1-h*Math.sin(a+.5));c.stroke()};
+  c.font='600 14px '+F;c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(T.v,W4*.21,10);c.fillText(T.b,W4*.72,10);
+  // üçgen: U boyu sabit, açılar gerçek oranda
+  const UL=Math.min(126,W4*.34),s=UL/u,ox=Math.max(rev?46:16,W4*.21-Math.abs(ca)*s/2),oy=H4*.5+UL*.5-ct*s*.5,cx=ox+ca*s,cy=oy+ct*s;
+  c.setLineDash([4,5]);c.strokeStyle='#4d727a';c.lineWidth=1.5;c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+Math.max(ca*s,30)+22,oy);c.stroke();c.setLineDash([]);
+  ar(ox,oy,cx,cy-UL,'#ff9a4d');ar(cx,cy-UL,cx,cy,'#c9d6d9');ar(ox,oy,cx,cy,'#62bdff');
+  c.fillStyle='#c9d6d9';c.textAlign='left';c.fillText('U',cx+9,cy-UL/2);
+  // pale: hücum kenarı sol altta, kiriş 50°
+  const lx=W4*.68,ly=H4*.6,Lc=Math.min(104,W4*.27),a=PA*rad,ux=Math.cos(a),uy=-Math.sin(a),tx=lx+ux*Lc,ty=ly+uy*Lc;
+  c.setLineDash([5,5]);c.strokeStyle='#8fb0b7';c.lineWidth=1.8;c.beginPath();c.moveTo(lx,ly);c.lineTo(lx-ux*92,ly-uy*92);c.stroke();c.setLineDash([]);
+  if(!rev){const b=be*rad;c.fillStyle=bad?'rgba(255,110,80,.5)':'rgba(120,225,205,.4)';c.beginPath();c.moveTo(lx,ly);c.arc(lx,ly,66,Math.PI-a,Math.PI-b,be>PA);c.closePath();c.fill();
+    for(const o of[-14,0,14]){const px=Math.sin(b)*o,py=Math.cos(b)*o,x1=lx-Math.cos(b)*6+px,y1=ly+Math.sin(b)*6+py;ar(x1-Math.cos(b)*76,y1+Math.sin(b)*76,x1,y1,o?'rgba(255,154,77,.4)':'#ff9a4d',o?2:3.5)}}
+  else for(const o of[-16,0,16])ar(lx-14,ly-30+o,lx-84,ly-10+o,'#ff8270',3);
+  c.fillStyle='#e6eff0';c.beginPath();c.moveTo(lx,ly);c.quadraticCurveTo(lx+ux*Lc*.32+uy*Lc*.27,ly+uy*Lc*.32-ux*Lc*.27,tx,ty);c.quadraticCurveTo(lx+ux*Lc*.45+uy*Lc*.05,ly+uy*Lc*.45-ux*Lc*.05,lx,ly);c.fill();
+  if(bad)for(const q of[.5,.78,1.05]){const ex=lx+ux*Lc*q+uy*Lc*.27,ey=ly+uy*Lc*q-ux*Lc*.27;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();for(let z=0;z<9;z+=.3)c.lineTo(ex+Math.cos(z-tm*6)*z*1.15,ey+Math.sin(z-tm*6)*z*1.15);c.stroke()}
+  ar(Math.min(W4-14,tx+26),ty+18,Math.min(W4-14,tx+26),ty+62,'#c9d6d9');
+  const h=rev?T.rev:`<span style="color:${bad?'#ff9d86':'#8fe3d3'}">${T.i}: ${inc}°</span>`+(ct>u*.02?`<small>${T.no}${Math.round(be0-PA)}°</small>`:'');if(h!==lastA&&(!run||performance.now()-triT>150)){lastA=h;triT=performance.now();$('aoa').innerHTML=h}}
+let triT=0;
+const triText=()=>{const T=L[lang].tri;$('k_c').textContent=T.c;$('k_u').textContent=T.u;$('k_w').textContent=T.w;$('tx').textContent=T.ex;c4.setAttribute('aria-label',T.v);lastA=''};
+function vane(){{const ca=phi*1.316,u=sol[3]?.84:1;triangle(ca,u,Math.max(0,turn*ca),phi<1.96*m.W)}if(!W3)return;const Pp=46;z.clearRect(0,0,W3,H3);z.save();z.beginPath();z.rect(0,24,W3,H3-24);z.clip();z.fillStyle='#061d23';z.fillRect(0,0,W3,H3);
   const st=phi<1.76*m.W,len=clamp(phi*42,-16,28);z.lineCap='round';z.lineWidth=2;
   for(const q of p3){const x=q.x*W3,y=q.y*H3,s=q.x<.3?0:q.x<.58?turn:turn+.45,d=Math.hypot(1,s),c=phi<0?'255,130,110':'255,255,255';z.strokeStyle=`rgba(${c},.5)`;z.beginPath();z.moveTo(x-len/d,y-len*s/d);z.lineTo(x,y);z.stroke();z.fillStyle=`rgb(${c})`;z.beginPath();z.arc(x,y,2.5,0,6.3);z.fill()}
   const blade=(x,y,a,w,f)=>{z.save();z.translate(x,y);z.rotate(a);z.fillStyle=f;z.beginPath();z.moveTo(-w/2,0);z.quadraticCurveTo(-w*.1,-w*.24,w/2,0);z.quadraticCurveTo(0,w*.02,-w/2,0);z.fill();z.restore()};
@@ -221,22 +246,22 @@ function ui(){const T=L[lang];m=cfg(fuel,sol,cau);I=info(m);m0=cfg(fuel,[0,0,0,0
   const any=sol.some(Boolean),row=(t,e)=>{const c=e.st==='ok'?'--ok':'--fast';return`<div><div class="h"><span>${t}</span><b style="color:var(${c})">${e.sm<0?T.nom:T.mg+pc(e.sm*100)}</b></div><div class="ld" style="--w:${clamp(e.ld/2.2*100,0,100)}%;--l:${e.lm/2.2*100}%;--f:var(${c})"><i></i><u></u></div></div>`};
   $('ba').innerHTML=row(T.bef,I0)+(any?row(T.aft,I):'')+`<p class="lg">${T.load}</p>`;
   $('msg').innerHTML=[sol[0]&&T.ms[hi?'v1':'v0'],sol[1]&&T.ms[hi?'b1':'b0'],sol[2]&&fuel>34&&T.ms.f,sol[3]&&T.ms.t].filter(Boolean).join('<br>')||T.ms.n;
-  $('vp').textContent=!sol[0]?T.vp[0]:hi?T.vp[2]:T.vp[1](35);
+  $('vp').textContent=!sol[0]?T.vp[0]:hi?T.vp[2]:T.vp[1](20);
   $('tt').textContent=T.tt(pc(fuel),hi);
   $('tb').innerHTML=[[T.none,[0,0,0,0]],...T.sol.map((t,i)=>[t,[0,1,2,3].map(j=>+(j===i))]),[T.all,[1,1,1,1]]].map(([t,s])=>{const e=info(cfg(fuel,s,cau));return`<tr><th>${t}</th><td><b style="color:var(${{ok:'--ok',edge:'--fast',surge:'--fast'}[e.st]})">${T.st[e.st]}</b></td><td>${e.sm<0?(lang==='tr'?'Yok':'None'):pc(e.sm*100)}</td></tr>`}).join('');
   let a=0;while(a<=100&&info(cfg(a,sol,cau)).st!=='surge')a++;$('n').style.setProperty('--tr',`linear-gradient(90deg,var(--line) ${a}%,var(--fast) ${a}%)`);
   if(!run)still()}
 // Durdurulmuşken: kararlıysa denge noktası, surge ise ters akış anı
-function still(){kk=hi?1:.72;turn=sol[0]&&!hi?.7:0;rpm=hi?.95:.62;phi=I.p;P=I.y;ph=0;trail=[];if(I.st==='surge'){for(let i=0;i<1500&&!(phi<-.1);i++)sim(.016);bang=.5}shake=0;seed();draw();lt=0;live()}
+function still(){kk=hi?1:.72;turn=sol[0]&&!hi?.36:0;rpm=hi?.95:.62;phi=I.p;P=I.y;ph=0;trail=[];if(I.st==='surge'){for(let i=0;i<1500&&!(phi<-.1);i++)sim(.016);bang=.5}shake=0;seed();draw();lt=0;live()}
 function setLang(l){lang=l;const T=L[l],li=a=>a.map(x=>`<li>${x}</li>`).join('');document.documentElement.lang=l;document.title=T.h1;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);$('ltr').setAttribute('aria-pressed',l==='tr');$('len').setAttribute('aria-pressed',l==='en');cv.setAttribute('aria-label',T.h1);c3.setAttribute('aria-label','VIGV');c2.setAttribute('aria-label',T.mh);
-  $('cy').innerHTML=T.cy.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');$('so').innerHTML=T.so.map(([a,b])=>`<article><h3>${a}</h3><p>${b}</p></article>`).join('');$('re').innerHTML=T.re.map(([a,b])=>`<article><h3>${a}</h3><ol>${li(b)}</ol></article>`).join('');$('di').innerHTML=T.di.map(([a,b,c])=>`<tr><th>${a}</th><td>${b}</td><td>${c}</td></tr>`).join('');$('note').innerHTML=T.note.map(x=>`<p>${x}</p>`).join('');$('play').textContent=run?T.stop:T.go;ui();lt=0;live();draw()}
+  triText();$('cy').innerHTML=T.cy.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');$('so').innerHTML=T.so.map(([a,b])=>`<article><h3>${a}</h3><p>${b}</p></article>`).join('');$('re').innerHTML=T.re.map(([a,b])=>`<article><h3>${a}</h3><ol>${li(b)}</ol></article>`).join('');$('di').innerHTML=T.di.map(([a,b,c])=>`<tr><th>${a}</th><td>${b}</td><td>${c}</td></tr>`).join('');$('note').innerHTML=T.note.map(x=>`<p>${x}</p>`).join('');$('play').textContent=run?T.stop:T.go;ui();lt=0;live();draw()}
 $('n').oninput=e=>{fuel=+e.target.value;ui()};document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{fuel=+b.dataset.n;ui()});
 document.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{hi=+b.dataset.h;trail=[];ui()});const tog=(id,arr,p)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.id[1];arr[i]=arr[i]?0:1;ui();$(p+i).focus()};tog('sol',sol,'s');tog('cau',cau,'k');
 $('warn').onclick=e=>{if(e.target.id==='cut'){fuel=10;ui()}};$('ltr').onclick=()=>setLang('tr');$('len').onclick=()=>setLang('en');
 let last=0;const loop=t=>{if(!run)return;const dt=clamp((t-last)/1000||0,0,.05);last=t;step(dt);draw();live();requestAnimationFrame(loop)};
 $('play').onclick=()=>{run=!run;$('play').textContent=run?L[lang].stop:L[lang].go;if(run){last=performance.now();requestAnimationFrame(loop)}};
 const fit=(c,x)=>{const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);return[r.width,r.height]};
-const ro=new ResizeObserver(()=>{[W,H]=fit(cv,g);[W2,H2]=fit(c2,h);[W3,H3]=fit(c3,z);draw()});
+const ro=new ResizeObserver(()=>{[W,H]=fit(cv,g);[W2,H2]=fit(c2,h);[W3,H3]=fit(c3,z);[W4,H4]=fit(c4,y4);draw()});
 const hot=window.claude?.hot,start=d=>{if(d){fuel=clamp(+d.fuel||0,0,100);hi=d.hi?1:0;if(d.lang==='en'||d.lang==='tr')lang=d.lang;d.sol?.forEach((v,i)=>{if(i<4)sol[i]=v?1:0});d.cau?.forEach((v,i)=>{if(i<2)cau[i]=v?1:0})}seed();setLang(lang);ro.observe(cv);ro.observe(c2);ro.observe(c3);if(run)requestAnimationFrame(loop)};
 hot?.snapshot?.(()=>({fuel,hi,lang,sol,cau}));
 hot?.ready?hot.ready(start):start(hot?.data);

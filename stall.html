@@ -80,9 +80,10 @@ header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-
 <section class="in" id="cmp"></section>
 <section class="in" id="tab"><h2 id="tt"></h2><table><thead><tr><th data-t="m"></th><th data-t="front"></th><th data-t="rear"></th></tr></thead><tbody id="tb"></tbody></table></section>
 <style>
+#c4{height:230px;margin-top:16px}#aoa{font-size:24px;font-weight:700;line-height:1.2;margin-top:4px}#aoa small{display:block;font-size:16px;font-weight:500;color:#b9d0d4;margin-top:2px}.tk{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}.tk span::before{content:"";display:inline-block;width:22px;height:4px;border-radius:2px;background:var(--k);vertical-align:middle;margin-right:7px}
 #vane{background:#0b2e36;color:#fff}#vane .in{padding-block:24px}#vane p{max-width:66ch;margin-top:6px}#c2{height:230px;margin-top:10px}
 </style>
-<section id="vane"><div class="in"><h2 data-t="vh"></h2><p id="vp"></p><canvas id="c2" role="img"></canvas></div></section>
+<section id="vane"><div class="in"><h2 data-t="vh"></h2><p id="vp"></p><canvas id="c2" role="img"></canvas><canvas id="c4" role="img"></canvas><p id="aoa"></p><p class="tk"><span style="--k:#62bdff" id="k_c"></span><span style="--k:#c9d6d9" id="k_u"></span><span style="--k:#ff9a4d" id="k_w"></span></p><p id="tx"></p></div></section>
 <style>
 #how{padding-block:28px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px clamp(18px,4vw,48px);margin-top:14px}
 h3{margin:0 0 4px;font-size:19px}.g p+p{margin-top:8px}
@@ -98,7 +99,7 @@ h3{margin:0 0 4px;font-size:19px}.g p+p{margin-top:8px}
 {
 const $=i=>document.getElementById(i),AR=4.017,STALL=.65,CHOKE=.865,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const L={
-tr:{h1:'Kompresörde stall ve choke',speed:'Hız',dens:'Yoğunluk',stop:'Durdur',go:'Oynat',rpm:'Devir (RPM)',meas:'Stall önlemleri: dokun, aç',m:'Önlem',front:'Ön taraf',rear:'Arka taraf',
+tr:{tri:{c:'havanın gerçek hızı',u:'palenin hızı (U)',w:'palenin gördüğü hava',ex:'Pale aşağı inerken hava ona aşağıdan geliyormuş gibi olur. VIGV havayı aynı yöne, aşağı çevirirse bu göreli hız azalır ve hücum açısı küçülür.',i:'Hücum açısı',no:'VIGV düz olsaydı ',rev:'Hava ters akıyor',v:'Hız üçgeni',b:'Rotor palesi'},h1:'Kompresörde stall ve choke',speed:'Hız',dens:'Yoğunluk',stop:'Durdur',go:'Oynat',rpm:'Devir (RPM)',meas:'Stall önlemleri: dokun, aç',m:'Önlem',front:'Ön taraf',rear:'Arka taraf',
 slow:'Zemin: stall tarafı',fast:'choke tarafı',thin:'Az yoğun',thick:'Çok yoğun',inl:'Ön: hava girişi →',out:'Arka: çıkış →',
 on:'Açık',off:'Kapalı',act:'Devrede',fix:'Sabit',two:'Çift şaft',one:'Tek şaft',shaft:'Şaft',none:'Önlem yok',all:'Hepsi birlikte',
 st:{stall:'Stall',choke:'Choke',near:"Choke'a yakın",ok:'Normal'},
@@ -112,7 +113,7 @@ vh:'VIGV havayı nasıl döndürür?',v0:'Palelere üstten bakış, ön kademe. 
 hh:'Önlemler ne yapar?',how:[['VIGV / VSV: havanın yönünü değiştirir','Low RPM\'de kapanma yönünde döner, ön stall\'ı önler. Debiyi biraz azalttığı için arkadaki choke da bir miktar hafifler.','High RPM\'de tam açıktır. Yalnızca ön kademelerde olduğu için arka stall\'a doğrudan çare olmaz.'],['Bleed valve: fazla havayı atar','Low RPM\'de açılır. Hava tıkalı arka tarafı atlar, öndeki akış hızlanır ve ön stall önlenir.','High RPM\'de açılırsa arka basınç düşer ve stall biraz hafifler, ama itki kaybı ve EGT artışı olur.'],['Çift şaft: her taraf kendi devrinde döner','Low RPM\'de LP yavaş, HP hızlı döner. Önde pale havaya uyar, arkada pale hızlı havaya yetişir.','High RPM\'de HP, LP\'ye göre daha az hızlanır. Arkadaki yavaş havayla uyum korunur. İki uçta da yardımcı olan tek önlem budur.']],
 ch:'Choke önde ve arkada neden farklı?',cg:[['Arkada: basınç yetersiz (low RPM)','Ön kademeler havayı yeterince sıkıştıramaz. Hacmi büyük kalan hava dar çıkış kesitine sığmaz ve arka kademeler tıkanır.'],['Önde: maksimum debi sınırı (high RPM)','Devir arttıkça kompresör daha çok hava çeker. Hava ses hızına ulaşınca ön kesit geçirebileceği en yüksek debiye gelir, devir artsa da debi artmaz.']],
 note:['Moleküllerin akış hızı hava hızını (Ca), sıklığı yoğunluğu gösterir. Fark kolay görülsün diye hız farkı animasyonda büyütülmüştür; gerçek oranlar için sayılara bak. Dönen girdaplar akışın paleden ayrıldığı yerdir.','Ca = ṁ / (ρ × A), U = π × D × N / 60, etkin oran = Ca / (U − Cθ). Oran 0,65\'in altına inince stall, 0,865\'in üstüne çıkınca choke uyarısı verilir. Yoğunluk girişteki havaya göredir.','Değerler ve önlemlerin etki miktarları temsilidir, belirli bir motora ait değildir. Gerçekte choke, pale aralığındaki hava Mach 1\'e ulaşınca olur. Devir, düzeltilmiş devir (N/√θ) olarak düşünülmelidir. Gerçek motorda bu önlemler birlikte ve FADEC/FCU kontrolünde çalışır.']},
-en:{h1:'Compressor stall and choke',speed:'Velocity',dens:'Density',stop:'Pause',go:'Play',rpm:'Speed (RPM)',meas:'Stall protection: tap to switch on',m:'Protection',front:'Front',rear:'Rear',
+en:{tri:{c:'actual air velocity',u:'blade speed (U)',w:'air as the blade sees it',ex:'As the blade moves down, the air seems to come at it from below. When the VIGV turns the air the same way, down, this relative speed drops and the angle of attack gets smaller.',i:'Angle of attack',no:'With straight VIGV: ',rev:'Air is flowing backward',v:'Velocity triangle',b:'Rotor blade'},h1:'Compressor stall and choke',speed:'Velocity',dens:'Density',stop:'Pause',go:'Play',rpm:'Speed (RPM)',meas:'Stall protection: tap to switch on',m:'Protection',front:'Front',rear:'Rear',
 slow:'Background: stall side',fast:'choke side',thin:'Low density',thick:'High density',inl:'Front: air inlet →',out:'Rear: exit →',
 on:'Open',off:'Closed',act:'Active',fix:'Fixed',two:'Twin spool',one:'Single spool',shaft:'Spool',none:'No protection',all:'All together',
 st:{stall:'Stall',choke:'Choke',near:'Near choke',ok:'Normal'},
@@ -185,7 +186,32 @@ function draw(){
   if(C[a])pill(T.st[a],10,'l',C[a]);if(C[b])pill(T.st[b],W-10,'r',C[b]);
   g.font='600 15px '+F;g.fillStyle='#fff';g.textAlign='left';g.fillText(T.inl,10,H-13);g.textAlign='right';g.fillText(T.out,W-10,H-13);
   draw2(a)}
+
+// Hız üçgeni ve hücum açısı: pale açısı 50° sabit, geliş açısı = atan((U − Cθ) / Ca)
+const c4=$('c4'),y4=c4.getContext('2d'),PA=50;let W4=0,H4=0,lastA='';
+function triangle(ca,u,ct,bad){if(!W4)return;const T=L[lang].tri,c=y4,rad=Math.PI/180,be=Math.atan2(u-ct,ca)/rad,be0=Math.atan2(u,ca)/rad,inc=Math.round(be-PA),rev=ca<=0;
+  c.clearRect(0,0,W4,H4);c.lineCap='round';c.lineJoin='round';
+  const ar=(x0,y0,x1,y1,k,w=3.5)=>{const a=Math.atan2(y1-y0,x1-x0),h=9;if(Math.hypot(x1-x0,y1-y0)<3)return;c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.moveTo(x1-h*Math.cos(a-.5),y1-h*Math.sin(a-.5));c.lineTo(x1,y1);c.lineTo(x1-h*Math.cos(a+.5),y1-h*Math.sin(a+.5));c.stroke()};
+  c.font='600 14px '+F;c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(T.v,W4*.21,10);c.fillText(T.b,W4*.72,10);
+  // üçgen: U boyu sabit, açılar gerçek oranda
+  const UL=Math.min(126,W4*.34),s=UL/u,ox=Math.max(rev?46:16,W4*.21-Math.abs(ca)*s/2),oy=H4*.5+UL*.5-ct*s*.5,cx=ox+ca*s,cy=oy+ct*s;
+  c.setLineDash([4,5]);c.strokeStyle='#4d727a';c.lineWidth=1.5;c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+Math.max(ca*s,30)+22,oy);c.stroke();c.setLineDash([]);
+  ar(ox,oy,cx,cy-UL,'#ff9a4d');ar(cx,cy-UL,cx,cy,'#c9d6d9');ar(ox,oy,cx,cy,'#62bdff');
+  c.fillStyle='#c9d6d9';c.textAlign='left';c.fillText('U',cx+9,cy-UL/2);
+  // pale: hücum kenarı sol altta, kiriş 50°
+  const lx=W4*.68,ly=H4*.6,Lc=Math.min(104,W4*.27),a=PA*rad,ux=Math.cos(a),uy=-Math.sin(a),tx=lx+ux*Lc,ty=ly+uy*Lc;
+  c.setLineDash([5,5]);c.strokeStyle='#8fb0b7';c.lineWidth=1.8;c.beginPath();c.moveTo(lx,ly);c.lineTo(lx-ux*92,ly-uy*92);c.stroke();c.setLineDash([]);
+  if(!rev){const b=be*rad;c.fillStyle=bad?'rgba(255,110,80,.5)':'rgba(120,225,205,.4)';c.beginPath();c.moveTo(lx,ly);c.arc(lx,ly,66,Math.PI-a,Math.PI-b,be>PA);c.closePath();c.fill();
+    for(const o of[-14,0,14]){const px=Math.sin(b)*o,py=Math.cos(b)*o,x1=lx-Math.cos(b)*6+px,y1=ly+Math.sin(b)*6+py;ar(x1-Math.cos(b)*76,y1+Math.sin(b)*76,x1,y1,o?'rgba(255,154,77,.4)':'#ff9a4d',o?2:3.5)}}
+  else for(const o of[-16,0,16])ar(lx-14,ly-30+o,lx-84,ly-10+o,'#ff8270',3);
+  c.fillStyle='#e6eff0';c.beginPath();c.moveTo(lx,ly);c.quadraticCurveTo(lx+ux*Lc*.32+uy*Lc*.27,ly+uy*Lc*.32-ux*Lc*.27,tx,ty);c.quadraticCurveTo(lx+ux*Lc*.45+uy*Lc*.05,ly+uy*Lc*.45-ux*Lc*.05,lx,ly);c.fill();
+  if(bad)for(const q of[.5,.78,1.05]){const ex=lx+ux*Lc*q+uy*Lc*.27,ey=ly+uy*Lc*q-ux*Lc*.27;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();for(let z=0;z<9;z+=.3)c.lineTo(ex+Math.cos(z-sp[2]*5)*z*1.15,ey+Math.sin(z-sp[2]*5)*z*1.15);c.stroke()}
+  ar(Math.min(W4-14,tx+26),ty+18,Math.min(W4-14,tx+26),ty+62,'#c9d6d9');
+  const h=rev?T.rev:`<span style="color:${bad?'#ff9d86':'#8fe3d3'}">${T.i}: ${inc}°</span>`+(ct>u*.02?`<small>${T.no}${Math.round(be0-PA)}°</small>`:'');if(h!==lastA&&(!run||performance.now()-triT>150)){lastA=h;triT=performance.now();$('aoa').innerHTML=h}}
+let triT=0;
+const triText=()=>{const T=L[lang].tri;$('k_c').textContent=T.c;$('k_u').textContent=T.u;$('k_w').textContent=T.w;$('tx').textContent=T.ex;c4.setAttribute('aria-label',T.v);lastA=''};
 function draw2(st){
+  triangle(cur.cf,cur.uf,cur.ct,cur.pf<STALL);
   const c=h2,m=cur,P=46,y0=26,y1=H2-26;if(!W2)return;c.clearRect(0,0,W2,H2);c.save();c.beginPath();c.rect(0,y0,W2,y1-y0);c.clip();c.fillStyle='#061d23';c.fillRect(0,0,W2,H2);
   c.lineCap='round';c.lineWidth=2.4;
   for(const q of p2){const x=q.x*W2,y=q.y*H2,s=slope(q.x),l=vis(m,0)*W2*.075,d=Math.hypot(1,s);c.strokeStyle='rgba(255,255,255,.45)';c.beginPath();c.moveTo(x-l/d,y-l*s/d);c.lineTo(x,y);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(x,y,2.6,0,6.3);c.fill()}
@@ -212,7 +238,7 @@ function ui(){
   $('wt').textContent=D[0];$('wl').innerHTML=D[1].map(x=>`<li>${x}</li>`).join('');
   $('res').textContent=!zs?T.r.clean:!any?T.r.none:a==='stall'||b==='stall'?T.r.bad:b==='choke'?T.r.goodc:T.r.good}
 function key(){const v=mode==='v',T=L[lang];$('mv').setAttribute('aria-pressed',v);$('md').setAttribute('aria-pressed',!v);$('k1').textContent=v?T.slow:T.thin;$('k2').textContent=v?T.fast:T.thick;$('bar').style.background=`linear-gradient(90deg,${(v?[SL,MID,FA]:[D0,D1]).map(c=>rgb(c)).join()})`;$('play').textContent=run?T.stop:T.go}
-function setLang(l){lang=l;const T=L[l];document.documentElement.lang=l;document.title=T.h1;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);$('ltr').setAttribute('aria-pressed',l==='tr');$('len').setAttribute('aria-pressed',l==='en');cv.setAttribute('aria-label',T.h1);c2.setAttribute('aria-label',T.vh);$('hg').innerHTML=par(T.how);$('cg').innerHTML=par(T.cg);$('note').innerHTML=T.note.map(x=>`<p>${x}</p>`).join('');key();ui();draw()}
+function setLang(l){lang=l;const T=L[l];document.documentElement.lang=l;document.title=T.h1;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);$('ltr').setAttribute('aria-pressed',l==='tr');$('len').setAttribute('aria-pressed',l==='en');cv.setAttribute('aria-label',T.h1);c2.setAttribute('aria-label',T.vh);triText();$('hg').innerHTML=par(T.how);$('cg').innerHTML=par(T.cg);$('note').innerHTML=T.note.map(x=>`<p>${x}</p>`).join('');key();ui();draw()}
 const upd=()=>{ui();if(!run){cur=ends(target,opt);seed();draw()}},set=n=>{target=n/100;$('n').value=n;upd()};
 const q=(lo,hi,f)=>{for(let n=lo;n<=hi;n++)if(f(ends(n/100,{})))return(n-50)/70*100},qa=q(50,100,m=>m.pf>=STALL),qb=q(100,120,m=>m.pr<STALL);
 $('n').style.setProperty('--tr',`linear-gradient(90deg,var(--slow) ${qa}%,var(--line) ${qa}% ${qb}%,var(--slow) ${qb}%)`);
@@ -222,7 +248,7 @@ $('mv').onclick=()=>{mode='v';key();draw()};$('md').onclick=()=>{mode='d';key();
 let last=0;const loop=t=>{if(!run)return;const dt=clamp((t-last)/1000||0,0,.05);last=t;step(dt);draw();requestAnimationFrame(loop)};
 $('play').onclick=()=>{run=!run;key();if(run){last=performance.now();requestAnimationFrame(loop)}};
 const fit=(c,x)=>{const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);return[r.width,r.height]};
-const ro=new ResizeObserver(()=>{[W,H]=fit(cv,g);[W2,H2]=fit(c2,h2);draw()});
+const ro=new ResizeObserver(()=>{[W,H]=fit(cv,g);[W2,H2]=fit(c2,h2);[W4,H4]=fit(c4,y4);draw()});
 const hot=window.claude?.hot,start=d=>{if(d?.mode==='d')mode='d';if(d?.lang==='en'||d?.lang==='tr')lang=d.lang;for(const k in opt)opt[k]=d?.opt?.[k]?1:0;target=clamp(+d?.n||60,50,120)/100;$('n').value=target*100;cur=ends(target,opt);seed();setLang(lang);ro.observe(cv);if(run)requestAnimationFrame(loop)};
 hot?.snapshot?.(()=>({n:Math.round(target*100),mode,lang,opt}));
 hot?.ready?hot.ready(start):start(hot?.data);
